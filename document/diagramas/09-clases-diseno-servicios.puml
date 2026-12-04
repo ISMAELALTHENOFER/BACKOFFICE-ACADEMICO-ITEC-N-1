@@ -1,136 +1,145 @@
 @startuml clases-diseno-servicios
-!pragma layout smetana
 skinparam shadowing false
+skinparam linetype polyline
+skinparam nodesep 22
+skinparam ranksep 160
+set separator none
+skinparam defaultFontName Arial
 skinparam classAttributeIconSize 0
-title Diagrama de clases de diseño - implementación de servicios, seguridad, reglas y persistencia
+title Design class diagram - service implementation, security, rules and persistence
 left to right direction
 
 package "service.impl" {
   class AuthServiceImpl
-  class UsuarioServiceImpl
-  class AlumnoServiceImpl
-  class ProfesorServiceImpl
-  class MateriaServiceImpl
-  class OfertaAcademicaServiceImpl
-  class ComisionServiceImpl
-  class InscripcionServiceImpl
-  class AsistenciaServiceImpl
-  class NotaServiceImpl
-  class ActaServiceImpl
-  class ReporteServiceImpl
-  class AuditoriaServiceImpl
+  class UserServiceImpl
+  class StudentServiceImpl
+  class TeacherServiceImpl
+  class SubjectServiceImpl
+  class AcademicOfferServiceImpl
+  class CommissionServiceImpl
+  class EnrollmentServiceImpl
+  class AttendanceServiceImpl
+  class GradeServiceImpl
+  class FinalRecordServiceImpl
+  class ReportServiceImpl
+  class AuditServiceImpl
 }
 
 package "security" {
-  class Sesion {
+  class Session {
     - user : User
-    + iniciar(u : User) : void
-    + usuarioActual() : User
-    + cerrar() : void
+    + start(u : User) : void
+    + currentUser() : User
+    + end() : void
   }
   class PasswordEncoder {
-    + encode(clave : char[]) : String
-    + matches(clave : char[], hash : String) : boolean
+    + encode(password : char[]) : String
+    + matches(password : char[], hash : String) : boolean
   }
-  class Autorizador {
-    + exigirRol(roles : Rol...) : void
-    + exigirProfesorDeComision(comisionId : Long) : void
+  class Authorizer {
+    + requireRole(roles : Role...) : void
+    + requireCommissionTeacher(commissionId : Long) : void
   }
 }
 
 package "rule" {
-  class CalculadoraRegularidad {
-    + {static} UMBRAL : BigDecimal = 70
-    + porcentaje(asistencias : List<Asistencia>, clasesDictadas : int) : BigDecimal
-    + esRegular(porcentaje : BigDecimal) : boolean
+  class PrerequisiteValidator {
+    + missing(studentId : Long, subjectId : Long) : List<Subject>
+    + createsCycle(subject : Subject, prerequisite : Subject) : boolean
   }
-  class CalculadoraCondicion {
-    + promedio(notas : List<Nota>) : BigDecimal
-    + estadoDeCursada(porcentaje : BigDecimal, promedio : BigDecimal) : EstadoCursada
-    + resultadoFinal(valor : BigDecimal) : EstadoCursada
+  class RegularityCalculator {
+    + {static} THRESHOLD : BigDecimal = 70
+    + percentage(attendances : List<Attendance>, classesHeld : int) : BigDecimal
+    + isRegular(percentage : BigDecimal) : boolean
   }
-  class ValidadorCorrelativas {
-    + faltantes(alumnoId : Long, materiaId : Long) : List<Materia>
-    + generaCiclo(materia : Materia, correlativa : Materia) : boolean
+  class CourseStatusCalculator {
+    + average(grades : List<Grade>) : BigDecimal
+    + courseStatus(percentage : BigDecimal, average : BigDecimal) : CourseStatus
+    + finalResult(value : BigDecimal) : CourseStatus
   }
 }
 
 package "report" {
-  interface Exportador {
-    + exportar(libro : LibroDeActas) : byte[]
+  interface Exporter {
+    + export(book : RecordBook) : byte[]
   }
-  class ExportadorPdf
-  class ExportadorExcel
-  class ExportadorCsv
-  class ReporteAsistencia
-  class ReporteRendimiento
-  class AlumnoEnRiesgo
-  class LibroDeActas
-  class SituacionAcademica
+  class PdfExporter
+  class ExcelExporter
+  class CsvExporter
+  class AttendanceReport
+  class PerformanceReport
+  class AtRiskStudent
+  class RecordBook
+  class AcademicStatus
 }
 
 package "repository" {
   interface UserRepository
-  interface AlumnoRepository
-  interface ProfesorRepository
-  interface MateriaRepository
-  interface CarreraRepository
-  interface PlanEstudioRepository
-  interface CuatrimestreRepository
-  interface ModuloHorarioRepository
-  interface ComisionMateriaRepository
-  interface HorarioClaseRepository
-  interface AlumnoCarreraRepository
-  interface AlumnoInscriptoRepository
-  interface AsistenciaRepository
-  interface ExamenRepository
-  interface NotaRepository
-  interface ActaFinalRepository
-  interface RegistroAuditoriaRepository
+  interface StudentRepository
+  interface StudentCareerRepository
+  interface TeacherRepository
+  interface SubjectRepository
+  interface CareerRepository
+  interface StudyPlanRepository
+  interface SemesterRepository
+  interface TimeSlotRepository
+  interface CommissionRepository
+  interface ClassScheduleRepository
+  interface EnrollmentRepository
+  interface AttendanceRepository
+  interface ExamRepository
+  interface GradeRepository
+  interface FinalRecordRepository
+  interface AuditLogRepository
 }
 
-ExportadorPdf ..|> Exportador
-ExportadorExcel ..|> Exportador
-ExportadorCsv ..|> Exportador
+PdfExporter .up.|> Exporter
+ExcelExporter .up.|> Exporter
+CsvExporter .up.|> Exporter
+Exporter -[hidden]right- RecordBook
+RecordBook -[hidden]right- AcademicStatus
+AcademicStatus -[hidden]right- AttendanceReport
+AttendanceReport -[hidden]right- PerformanceReport
+PerformanceReport -[hidden]right- AtRiskStudent
 
-AuthServiceImpl --> PasswordEncoder
-AuthServiceImpl --> Sesion
+AuthServiceImpl -up-> PasswordEncoder
+AuthServiceImpl -up-> Session
 AuthServiceImpl --> UserRepository
-UsuarioServiceImpl --> Autorizador
-UsuarioServiceImpl --> PasswordEncoder
-UsuarioServiceImpl --> UserRepository
-AlumnoServiceImpl --> UserRepository
-AlumnoServiceImpl --> AlumnoRepository
-AlumnoServiceImpl --> AlumnoCarreraRepository
-ProfesorServiceImpl --> ProfesorRepository
-MateriaServiceImpl --> MateriaRepository
-MateriaServiceImpl --> ValidadorCorrelativas
-OfertaAcademicaServiceImpl --> CarreraRepository
-OfertaAcademicaServiceImpl --> PlanEstudioRepository
-OfertaAcademicaServiceImpl --> CuatrimestreRepository
-OfertaAcademicaServiceImpl --> ModuloHorarioRepository
-ComisionServiceImpl --> ComisionMateriaRepository
-ComisionServiceImpl --> HorarioClaseRepository
-InscripcionServiceImpl --> ValidadorCorrelativas
-InscripcionServiceImpl --> AlumnoInscriptoRepository
-AsistenciaServiceImpl --> Autorizador
-AsistenciaServiceImpl --> CalculadoraRegularidad
-AsistenciaServiceImpl --> AsistenciaRepository
-NotaServiceImpl --> CalculadoraCondicion
-NotaServiceImpl --> ExamenRepository
-NotaServiceImpl --> NotaRepository
-ActaServiceImpl --> CalculadoraCondicion
-ActaServiceImpl --> ActaFinalRepository
-ReporteServiceImpl --> CalculadoraRegularidad
-ReporteServiceImpl --> Exportador
-ReporteServiceImpl --> AlumnoInscriptoRepository
-AuditoriaServiceImpl --> RegistroAuditoriaRepository
+UserServiceImpl -up-> Authorizer
+UserServiceImpl -up-> PasswordEncoder
+UserServiceImpl --> UserRepository
+StudentServiceImpl --> UserRepository
+StudentServiceImpl --> StudentRepository
+StudentServiceImpl --> StudentCareerRepository
+TeacherServiceImpl --> TeacherRepository
+SubjectServiceImpl --> SubjectRepository
+SubjectServiceImpl -up-> PrerequisiteValidator
+AcademicOfferServiceImpl --> CareerRepository
+AcademicOfferServiceImpl --> StudyPlanRepository
+AcademicOfferServiceImpl --> SemesterRepository
+AcademicOfferServiceImpl --> TimeSlotRepository
+CommissionServiceImpl --> CommissionRepository
+CommissionServiceImpl --> ClassScheduleRepository
+EnrollmentServiceImpl -up-> PrerequisiteValidator
+EnrollmentServiceImpl --> EnrollmentRepository
+AttendanceServiceImpl -up-> Authorizer
+AttendanceServiceImpl -up-> RegularityCalculator
+AttendanceServiceImpl --> AttendanceRepository
+GradeServiceImpl -up-> CourseStatusCalculator
+GradeServiceImpl --> ExamRepository
+GradeServiceImpl --> GradeRepository
+FinalRecordServiceImpl -up-> CourseStatusCalculator
+FinalRecordServiceImpl --> FinalRecordRepository
+ReportServiceImpl -up-> RegularityCalculator
+ReportServiceImpl -up-> Exporter
+ReportServiceImpl --> EnrollmentRepository
+AuditServiceImpl --> AuditLogRepository
 
 note as N1
-  Cada XServiceImpl implementa la interfaz XService.
-  Todos los servicios usan Autorizador para verificar permisos;
-  los que modifican asistencias, notas, cierres y reaperturas
-  usan AuditoriaService. Los repositorios son interfaces cuya
-  implementación depende de la variante (escritorio o web).
+  Each XServiceImpl implements the XService interface.
+  Every service uses Authorizer to check permissions;
+  the ones that change attendance, grades, closings and
+  reopenings use AuditService. Repositories are interfaces
+  whose implementation depends on the variant (desktop or web).
 end note
 @enduml

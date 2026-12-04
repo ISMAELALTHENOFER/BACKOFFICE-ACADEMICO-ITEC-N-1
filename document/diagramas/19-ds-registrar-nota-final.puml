@@ -1,34 +1,34 @@
 @startuml ds-registrar-nota-final
 skinparam shadowing false
-title DS - registrarNotaFinal(inscriptoId, valor)
-actor Profesor
-participant ":ActaController" as C
-participant ":NotaServiceImpl" as S
-participant ":ActaFinalRepository" as AC
-participant ":Autorizador" as AU
-participant ":AlumnoInscriptoRepository" as IR
-participant ":ValidadorCorrelativas" as V
-participant ":NotaRepository" as NR
+title SD - registerFinalGrade(enrollmentId, value)
+actor "Teacher" as U
+participant ":FinalRecordController" as C
+participant ":GradeServiceImpl" as S
+participant ":FinalRecordRepository" as FR
+participant ":Authorizer" as AU
+participant ":EnrollmentRepository" as ER
+participant ":PrerequisiteValidator" as V
+participant ":GradeRepository" as GR
 
-Profesor -> C : registrarFinal()
-C -> S : registrarFinal(actaId, inscriptoId, valor)
-S -> AC : findById(actaId)
-AC --> S : acta (examen FINAL y comisión)
-S -> S : validar acta ABIERTA y valor en 0..10
-S -> AU : exigirProfesorDeComision(comisionId)
-S -> IR : findById(inscriptoId)
-IR --> S : inscripto
-S -> S : validar estado REGULAR
-S -> V : faltantes(alumnoId, materiaId)
-V --> S : List<Materia>
-alt habilitado
-  create participant "n:Nota" as N
-  S -> N : new Nota(inscripto, examenFinal, valor)
-  S -> NR : save(n)
-  S --> C : n
-  C --> Profesor : confirmación
-else no habilitado
-  S --> C : ValidacionException(detalle)
-  C --> Profesor : motivo del rechazo
+U -> C : register()
+C -> S : registerFinalGrade(\nfinalRecordId, enrollmentId, value)
+S -> FR : findById(finalRecordId)
+FR --> S : finalRecord\n(FINAL exam and commission)
+S -> S : validate OPEN record\nand value in 0..10
+S -> AU : requireCommissionTeacher(commissionId)
+S -> ER : findById(enrollmentId)
+ER --> S : enrollment
+S -> S : validate REGULAR status
+S -> V : missing(studentId, subjectId)
+V --> S : List<Subject>
+alt eligible
+  create participant "g:Grade" as G
+  S -> G : new Grade(enrollment,\nfinalExam, value)
+  S -> GR : save(g)
+  S --> C : g
+  C --> U : confirmation
+else not eligible
+  S --> C : ValidationException(detail)
+  C --> U : rejection reason
 end
 @enduml

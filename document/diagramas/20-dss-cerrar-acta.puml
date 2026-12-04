@@ -1,12 +1,12 @@
 @startuml dss-cerrar-acta
 skinparam shadowing false
-title DSS - UC-15 Cerrar acta final
-actor "Profesor" as U
-participant ":Sistema" as S
-U -> S : cerrarActa(actaId)
-alt todos los alumnos habilitados tienen nota final
-  S --> U : acta CERRADA; estados APROBADO / DESAPROBADO aplicados
-else faltan notas
-  S --> U : lista de alumnos sin nota final
+title SSD - UC-15 Close final record
+actor "Teacher" as U
+participant ":System" as S
+U -> S : closeFinalRecord(finalRecordId)
+alt every eligible student has a final grade
+  S --> U : record CLOSED;\nPASSED / FAILED statuses applied
+else missing grades
+  S --> U : list of students without final grade
 end
 @enduml

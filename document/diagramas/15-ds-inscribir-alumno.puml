@@ -1,35 +1,35 @@
 @startuml ds-inscribir-alumno
 skinparam shadowing false
-title DS - confirmarInscripcion()
-actor Administrativo
-participant ":InscripcionController" as C
-participant ":InscripcionServiceImpl" as S
-participant ":Autorizador" as AU
-participant ":AlumnoCarreraRepository" as ACR
-participant ":ComisionMateriaRepository" as CR
-participant ":AlumnoInscriptoRepository" as IR
-participant ":ValidadorCorrelativas" as V
+title SD - enroll(studentCareerId, commissionId)
+actor "Staff" as U
+participant ":EnrollmentController" as C
+participant ":EnrollmentServiceImpl" as S
+participant ":Authorizer" as AU
+participant ":StudentCareerRepository" as SCR
+participant ":CommissionRepository" as CR
+participant ":EnrollmentRepository" as ER
+participant ":PrerequisiteValidator" as V
 
-Administrativo -> C : inscribir()
-C -> S : inscribir(alumnoCarreraId, comisionId)
-S -> AU : exigirRol(ADMINISTRATIVO, ADMIN)
-S -> ACR : findById(alumnoCarreraId)
-ACR --> S : alumnoCarrera (alumno y plan)
-S -> CR : findById(comisionId)
-CR --> S : comision (materia y cuatrimestre)
-S -> S : validar alumno ACTIVO, materia ACTIVA\ny materia del plan del alumno
-S -> IR : existeInscripcionVigente(alumnoId, materiaId)
-IR --> S : boolean
-S -> V : faltantes(alumnoId, materiaId)
-V --> S : List<Materia>
-alt sin faltantes ni duplicado
-  create participant "i:AlumnoInscripto" as I
-  S -> I : new AlumnoInscripto(alumnoCarrera, comision, EN_CURSO)
-  S -> IR : save(i)
-  S --> C : i
-  C --> Administrativo : confirmación
-else regla incumplida
-  S --> C : ValidacionException(detalle)
-  C --> Administrativo : motivo del rechazo
+U -> C : enroll()
+C -> S : enroll(studentCareerId, commissionId)
+S -> AU : requireRole(STAFF, ADMIN)
+S -> SCR : findById(studentCareerId)
+SCR --> S : studentCareer\n(student and plan)
+S -> CR : findById(commissionId)
+CR --> S : commission\n(subject and semester)
+S -> S : validate ACTIVE student,\nACTIVE subject, subject\nin student's plan
+S -> ER : existsActiveEnrollment(studentId, subjectId)
+ER --> S : boolean
+S -> V : missing(studentId, subjectId)
+V --> S : List<Subject>
+alt no missing prerequisites and no duplicate
+  create participant "e:Enrollment" as E
+  S -> E : new Enrollment(studentCareer,\ncommission, IN_PROGRESS)
+  S -> ER : save(e)
+  S --> C : e
+  C --> U : confirmation
+else rule not met
+  S --> C : ValidationException(detail)
+  C --> U : rejection reason
 end
 @enduml

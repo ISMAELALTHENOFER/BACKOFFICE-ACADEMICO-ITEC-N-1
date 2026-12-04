@@ -1,115 +1,155 @@
 @startuml clases-analisis
-!pragma layout smetana
 skinparam shadowing false
-hide methods
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 60
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor black
+skinparam ClassBorderColor black
+skinparam ClassBackgroundColor white
+skinparam ClassHeaderBackgroundColor #D5E8D4
+skinparam ClassAttributeIconSize 0
 hide circle
+hide methods
+hide empty fields
 
+class Semester {
+  year
+  number
+  startDate
+  endDate
+}
+class TimeSlot {
+  number
+  startTime
+  endTime
+}
+enum DayOfWeek <<Enum>> {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+class Career {
+  name
+}
+class StudyPlan {
+  name
+  startDate
+  endDate
+}
+class Subject {
+  code
+  name
+  year
+  semester
+  status
+}
+class ClassSchedule
+class Commission {
+  attendanceClosed
+}
+class Teacher {
+  status
+}
+enum AssessmentType <<Enum>> {
+  PRACTICAL_ASSIGNMENT
+  MIDTERM
+  MAKEUP
+  FINAL
+}
+class Exam {
+  date
+  description
+}
+class FinalRecord {
+  status
+  closedAt
+}
+class Grade {
+  value
+}
+class Attendance {
+  date
+  reason
+  certificate
+}
+enum AttendanceStatus <<Enum>> {
+  PRESENT
+  ABSENT
+  JUSTIFIED
+}
+class Enrollment {
+  finalGrade
+  attendancePercentage
+  average
+}
+enum CourseStatus <<Enum>> {
+  IN_PROGRESS
+  REGULAR
+  PROMOTED
+  PASSED
+  FAILED
+  RETAKE
+  DROPPED
+}
+class StudentCareer {
+  enrollmentYear
+}
+class Student {
+  status
+}
 class User {
   username
   password
-  nombre
-  apellido
+  name
+  lastName
   dni
   email
-  telefono
+  phone
   roles
-  activo
+  active
 }
-class Alumno {
-  estado
-}
-class Profesor {
-  estado
-}
-class Carrera {
-  nombre
-}
-class PlanEstudio {
-  nombre
-  fechaInicio
-  fechaFin
-}
-class AlumnoCarrera {
-  anioIngreso
-}
-class Materia {
-  codigo
-  nombre
-  anio
-  cuatrimestre
-  estado
-}
-class Cuatrimestre {
-  anio
-  numero
-  fechaInicio
-  fechaFin
-}
-class ComisionMateria {
-  asistenciaCerrada
-}
-class HorarioClase {
-  diaSemana
-}
-class ModuloHorario {
-  numero
-  horaInicio
-  horaFin
-}
-class AlumnoInscripto {
-  estado
-  notaFinal
-  porcentajeAsistencia
-  promedio
-}
-class Asistencia {
-  fecha
-  estado
-  motivo
-  certificado
-}
-class Examen {
-  fecha
-  tipo
-  descripcion
-}
-class Nota {
-  valor
-}
-class ActaFinal {
-  estado
-  fechaCierre
-}
-class RegistroAuditoria {
-  accion
-  entidad
-  valorAnterior
-  valorNuevo
-  fecha
-  motivo
+class AuditLog {
+  action
+  entity
+  oldValue
+  newValue
+  date
+  reason
 }
 
-User "1" -- "0..1" Alumno
-User "1" -- "0..1" Profesor
-Carrera "1" o-- "1..*" PlanEstudio : planes
-PlanEstudio "1" o-- "1..*" Materia : materias
-Materia "0..*" o-- "0..*" Materia : correlativas
-Alumno "1" *-- "0..*" AlumnoCarrera : carreras
-Carrera "1" -- "0..*" AlumnoCarrera
-PlanEstudio "1" -- "0..*" AlumnoCarrera
-Materia "1" -- "0..*" ComisionMateria
-Cuatrimestre "1" -- "0..*" ComisionMateria
-Profesor "1" -- "0..*" ComisionMateria
-ComisionMateria "1" o-- "1..*" HorarioClase : horarios
-HorarioClase "0..*" o-- "1..*" ModuloHorario : modulos
-ComisionMateria "1" o-- "0..*" Examen : examenes
-ComisionMateria "1" o-- "0..*" AlumnoInscripto : inscriptos
-AlumnoCarrera "1" o-- "0..*" AlumnoInscripto : inscripciones
-AlumnoInscripto "1" o-- "0..*" Asistencia : asistencias
-HorarioClase "1" -- "0..*" Asistencia
-AlumnoInscripto "1" o-- "0..*" Nota : notas
-Examen "1" o-- "0..*" Nota : notas
-Examen "0..1" -- "0..1" Examen : recupera >
-Examen "1" -- "0..1" ActaFinal
-User "1" -- "0..*" RegistroAuditoria : realiza >
+Career o-down- "plans" StudyPlan
+StudyPlan o-down- "subjects" Subject
+Subject o-right- Subject : prerequisites
+Subject *-down- Commission
+Semester *-down- Commission
+Commission -right- Teacher
+Commission o-left- "schedules" ClassSchedule
+ClassSchedule o-up- "timeSlots" TimeSlot
+ClassSchedule *-up- "dayOfWeek" DayOfWeek
+ClassSchedule *-down--- Attendance
+Semester -[hidden]down- Teacher
+Commission o-down- "exams" Exam
+Exam *-left- "type" AssessmentType
+Exam -down- FinalRecord
+Exam -- Exam : makeupOf
+Exam o-down- "grades" Grade
+Commission o-down--- "enrollments" Enrollment
+Enrollment o-up- "grades" Grade
+Enrollment o-left- "attendances" Attendance
+Attendance *-down- "status" AttendanceStatus
+Enrollment *-right- "status" CourseStatus
+Enrollment "enrollments" -down-o StudentCareer
+Career *-- StudentCareer
+StudyPlan *-- StudentCareer
+StudentCareer -down-* Student
+Student -right- User
+Teacher -down- User
+User -down- "performs" AuditLog
 @enduml
+

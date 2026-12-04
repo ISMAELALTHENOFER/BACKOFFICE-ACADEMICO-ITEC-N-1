@@ -1,16 +1,16 @@
 @startuml dss-registrar-nota-final
 skinparam shadowing false
-title DSS - UC-13 Registrar nota final
-actor "Profesor" as U
-participant ":Sistema" as S
-U -> S : seleccionarActa(actaId)
-S --> U : alumnos REGULAR habilitados
-U -> S : registrarNotaFinal(inscriptoId, valor)
-alt regular, correlativas aprobadas, nota 0..10 y acta abierta
-  S --> U : nota registrada
-else alumno no REGULAR o correlativas pendientes
-  S --> U : "Alumno no habilitado para rendir final"
-else nota fuera de rango o acta cerrada
-  S --> U : motivo del rechazo
+title SSD - UC-13 Register final grade
+actor "Teacher" as U
+participant ":System" as S
+U -> S : selectFinalRecord(finalRecordId)
+S --> U : eligible REGULAR students
+U -> S : registerFinalGrade(enrollmentId, value)
+alt REGULAR, prerequisites passed,\ngrade 0..10 and record open
+  S --> U : grade saved
+else student not REGULAR or missing prerequisites
+  S --> U : "Student not eligible for the final exam"
+else grade out of range or record closed
+  S --> U : rejection reason
 end
 @enduml

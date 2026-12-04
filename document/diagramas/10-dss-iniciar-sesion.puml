@@ -1,16 +1,16 @@
 @startuml dss-iniciar-sesion
 skinparam shadowing false
-title DSS - UC-01 Iniciar sesión
-actor "Usuario" as U
-participant ":Sistema" as S
-U -> S : iniciarSesion(username, contraseña)
-alt credenciales válidas y usuario activo
-  S --> U : menú habilitado según sus roles\n(ADMIN / ADMINISTRATIVO / PROFESOR / ALUMNO)
-else usuario o contraseña incorrectos
-  S --> U : "Usuario o contraseña incorrectos"
-else usuario inactivo (credenciales correctas)
-  S --> U : "Usuario inactivo o sin permisos"
+title SSD - UC-01 Log in
+actor "User" as U
+participant ":System" as S
+U -> S : login(username, password)
+alt valid credentials and active user
+  S --> U : menu enabled by roles\n(ADMIN / STAFF / TEACHER / STUDENT)
+else wrong username or password
+  S --> U : "Wrong username or password"
+else inactive user (valid credentials)
+  S --> U : "Inactive user or no permissions"
 end
-U -> S : cerrarSesion()
-S --> U : sesión finalizada; pantalla de inicio de sesión
+U -> S : logout()
+S --> U : session ended;\nlogin screen
 @enduml
