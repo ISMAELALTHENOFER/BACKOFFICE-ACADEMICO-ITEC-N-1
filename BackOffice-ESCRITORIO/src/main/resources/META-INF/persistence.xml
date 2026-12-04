@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence version="3.0" xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd">
+    <!-- URL, user and password are supplied at runtime by dao.Conexion from environment variables -->
+    <persistence-unit name="BackOfficePU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.eclipse.persistence.jpa.PersistenceProvider</provider>
+        <class>itec.backoffice.model.Attendance</class>
+        <class>itec.backoffice.model.AuditLog</class>
+        <class>itec.backoffice.model.Career</class>
+        <class>itec.backoffice.model.ClassSchedule</class>
+        <class>itec.backoffice.model.Commission</class>
+        <class>itec.backoffice.model.Enrollment</class>
+        <class>itec.backoffice.model.Exam</class>
+        <class>itec.backoffice.model.FinalRecord</class>
+        <class>itec.backoffice.model.Grade</class>
+        <class>itec.backoffice.model.Semester</class>
+        <class>itec.backoffice.model.Student</class>
+        <class>itec.backoffice.model.StudentCareer</class>
+        <class>itec.backoffice.model.StudyPlan</class>
+        <class>itec.backoffice.model.Subject</class>
+        <class>itec.backoffice.model.Teacher</class>
+        <class>itec.backoffice.model.TimeSlot</class>
+        <class>itec.backoffice.model.User</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="jakarta.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver"/>
+            <!-- Drops and recreates all tables on every start; switch to "none" once the model is final -->
+            <property name="jakarta.persistence.schema-generation.database.action" value="drop-and-create"/>
+        </properties>
+    </persistence-unit>
+</persistence>
