@@ -30,3 +30,4 @@ __pycache__/
 
 # Archivos temporales de Office
 ~$*
+/BackOffice-ESCRITORIO/target/
