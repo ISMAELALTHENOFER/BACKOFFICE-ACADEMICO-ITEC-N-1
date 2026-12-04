@@ -1,18 +1,18 @@
 @startuml dss-inscribir-alumno
 skinparam shadowing false
-title DSS - UC-08 Inscribir alumno a comisión
-actor "Administrativo" as U
-participant ":Sistema" as S
-U -> S : buscarAlumno(dni)
-S --> U : datos del alumno, estado y carreras
-U -> S : seleccionarComision(alumnoCarreraId, comisionId)
-S --> U : materia, cuatrimestre, profesor y horarios
-U -> S : confirmarInscripcion()
-alt cumple todas las reglas
-  S --> U : inscripción registrada (EN_CURSO)
-else correlativas pendientes
-  S --> U : lista de correlativas faltantes
-else inactivo, materia fuera del plan o inscripción duplicada
-  S --> U : motivo del rechazo
+title SSD - UC-08 Enroll student in commission
+actor "Staff" as U
+participant ":System" as S
+U -> S : searchStudent(dni)
+S --> U : student data, status and careers
+U -> S : selectCommission(studentCareerId, commissionId)
+S --> U : subject, semester, teacher and schedules
+U -> S : enroll()
+alt all rules met
+  S --> U : enrollment saved (IN_PROGRESS)
+else missing prerequisites
+  S --> U : list of missing prerequisites
+else inactive, subject not in plan\nor duplicate enrollment
+  S --> U : rejection reason
 end
 @enduml

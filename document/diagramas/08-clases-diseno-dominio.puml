@@ -1,153 +1,156 @@
 @startuml clases-diseno-dominio
-!pragma layout smetana
 skinparam shadowing false
+skinparam linetype ortho
+skinparam nodesep 60
+skinparam ranksep 70
+skinparam defaultFontName Arial
 skinparam classAttributeIconSize 0
-title Diagrama de clases de diseño - modelo de dominio (paquete model)
+title Design class diagram - domain model (model package)
 
 class User {
   - id : Long
   - username : String
   - password : String
-  - nombre : String
-  - apellido : String
+  - name : String
+  - lastName : String
   - dni : String
   - email : String
-  - telefono : String
-  - roles : Set<Rol>
-  - activo : boolean
-  - fechaAlta : LocalDateTime
-  - fechaModificacion : LocalDateTime
+  - phone : String
+  - roles : Set<Role>
+  - active : boolean
+  - createdAt : LocalDateTime
+  - updatedAt : LocalDateTime
 }
-class Alumno {
-  - id : Long
-  - estado : EstadoPersona
-}
-class Profesor {
-  - id : Long
-  - estado : EstadoPersona
-}
-class AlumnoCarrera {
-  - id : Long
-  - anioIngreso : Integer
-}
-class Carrera {
-  - id : Long
-  - nombre : String
-}
-class PlanEstudio {
-  - id : Long
-  - nombre : String
-  - fechaInicio : LocalDate
-  - fechaFin : LocalDate
-}
-class Materia {
-  - id : Long
-  - codigo : String
-  - nombre : String
-  - anio : Integer
-  - cuatrimestre : Integer
-  - estado : EstadoMateria
-  - correlativas : List<Materia>
-}
-class Cuatrimestre {
-  - id : Long
-  - anio : Integer
-  - numero : Integer
-  - fechaInicio : LocalDate
-  - fechaFin : LocalDate
-}
-class ComisionMateria {
-  - id : Long
-  - asistenciaCerrada : boolean
-}
-class HorarioClase {
-  - id : Long
-  - diaSemana : DayOfWeek
-}
-class ModuloHorario {
-  - id : Long
-  - numero : int
-  - horaInicio : LocalTime
-  - horaFin : LocalTime
-}
-class AlumnoInscripto {
-  - id : Long
-  - estado : EstadoCursada
-  - notaFinal : Double
-  - porcentajeAsistencia : BigDecimal
-  - promedio : BigDecimal
-}
-class Asistencia {
-  - id : Long
-  - fecha : LocalDate
-  - estado : EstadoAsistencia
-  - motivo : String
-  - certificado : String
-}
-class Examen {
-  - id : Long
-  - fecha : LocalDate
-  - tipo : TipoEvaluacion
-  - descripcion : String
-}
-class Nota {
-  - id : Long
-  - valor : Double
-}
-class ActaFinal {
-  - id : Long
-  - estado : EstadoActa
-  - fechaCierre : LocalDateTime
-}
-enum Rol {
+enum Role {
   ADMIN
-  ADMINISTRATIVO
-  PROFESOR
-  ALUMNO
+  STAFF
+  TEACHER
+  STUDENT
 }
-enum EstadoCursada {
-  EN_CURSO
+class Student {
+  - id : Long
+  - status : PersonStatus
+}
+class Teacher {
+  - id : Long
+  - status : PersonStatus
+}
+class StudentCareer {
+  - id : Long
+  - enrollmentYear : Integer
+}
+class Career {
+  - id : Long
+  - name : String
+}
+class StudyPlan {
+  - id : Long
+  - name : String
+  - startDate : LocalDate
+  - endDate : LocalDate
+}
+class Subject {
+  - id : Long
+  - code : String
+  - name : String
+  - year : Integer
+  - semester : Integer
+  - status : SubjectStatus
+  - prerequisites : List<Subject>
+}
+class Semester {
+  - id : Long
+  - year : Integer
+  - number : Integer
+  - startDate : LocalDate
+  - endDate : LocalDate
+}
+class Commission {
+  - id : Long
+  - attendanceClosed : boolean
+}
+class ClassSchedule {
+  - id : Long
+  - dayOfWeek : DayOfWeek
+}
+class TimeSlot {
+  - id : Long
+  - number : int
+  - startTime : LocalTime
+  - endTime : LocalTime
+}
+class Enrollment {
+  - id : Long
+  - status : CourseStatus
+  - finalGrade : Double
+  - attendancePercentage : BigDecimal
+  - average : BigDecimal
+}
+class Attendance {
+  - id : Long
+  - date : LocalDate
+  - status : AttendanceStatus
+  - reason : String
+  - certificate : String
+}
+class Exam {
+  - id : Long
+  - date : LocalDate
+  - type : AssessmentType
+  - description : String
+}
+class Grade {
+  - id : Long
+  - value : Double
+}
+class FinalRecord {
+  - id : Long
+  - status : RecordStatus
+  - closedAt : LocalDateTime
+}
+enum CourseStatus {
+  IN_PROGRESS
   REGULAR
-  PROMOCIONADO
-  APROBADO
-  DESAPROBADO
-  RECURSA
-  BAJA
+  PROMOTED
+  PASSED
+  FAILED
+  RETAKE
+  DROPPED
 }
-enum TipoEvaluacion {
-  TP
-  PARCIAL
-  RECUPERATORIO
+enum AssessmentType {
+  PRACTICAL_ASSIGNMENT
+  MIDTERM
+  MAKEUP
   FINAL
 }
-enum EstadoAsistencia {
-  PRESENTE
-  AUSENTE
-  JUSTIFICADA
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  JUSTIFIED
 }
 
-User "1" -- "0..1" Alumno
-User "1" -- "0..1" Profesor
-User --> Rol
-Alumno "1" *-- "0..*" AlumnoCarrera
-AlumnoCarrera "0..*" --> "1" Carrera
-AlumnoCarrera "0..*" --> "1" PlanEstudio
-Carrera "1" o-- "1..*" PlanEstudio
-PlanEstudio "1" o-- "1..*" Materia
-ComisionMateria "0..*" --> "1" Materia
-ComisionMateria "0..*" --> "1" Cuatrimestre
-ComisionMateria "0..*" --> "1" Profesor
-ComisionMateria "1" o-- "1..*" HorarioClase
-HorarioClase "0..*" o-- "1..*" ModuloHorario
-ComisionMateria "1" o-- "0..*" Examen
-ComisionMateria "1" o-- "0..*" AlumnoInscripto
-AlumnoCarrera "1" o-- "0..*" AlumnoInscripto
-AlumnoInscripto "1" *-- "0..*" Asistencia
-Asistencia "0..*" --> "1" HorarioClase
-AlumnoInscripto "1" *-- "0..*" Nota
-Examen "1" o-- "0..*" Nota
-Examen --> TipoEvaluacion
-AlumnoInscripto --> EstadoCursada
-Asistencia --> EstadoAsistencia
-ActaFinal "0..1" --> "1" Examen
+User "1" -down- "0..1" Student
+User "1" -down- "0..1" Teacher
+User -left-> Role
+Career "1" o-down- "1..*" StudyPlan
+StudyPlan "1" o-down- "1..*" Subject
+Student "1" *-down- "0..*" StudentCareer
+StudentCareer "0..*" -right-> "1" StudyPlan
+StudentCareer "0..*" -up-> "1" Career
+Commission "0..*" -up-> "1" Subject
+Commission "0..*" -up-> "1" Semester
+Commission "0..*" -up-> "1" Teacher
+Commission "1" o-right- "1..*" ClassSchedule
+ClassSchedule "0..*" o-down- "1..*" TimeSlot
+Commission "1" o-down- "0..*" Exam
+Commission "1" o-down- "0..*" Enrollment
+StudentCareer "1" o-down- "0..*" Enrollment
+Enrollment "1" *-down- "0..*" Attendance
+Attendance "0..*" -right-> "1" ClassSchedule
+Enrollment "1" *-right- "0..*" Grade
+Exam "1" o-down- "0..*" Grade
+Exam -down-> AssessmentType
+Enrollment -left-> CourseStatus
+Attendance -down-> AttendanceStatus
+FinalRecord "0..1" -up-> "1" Exam
 @enduml

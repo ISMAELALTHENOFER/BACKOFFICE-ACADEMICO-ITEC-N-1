@@ -1,39 +1,39 @@
 @startuml ds-cerrar-acta
 skinparam shadowing false
-title DS - cerrarActa(actaId)
-actor Profesor
-participant ":ActaController" as C
-participant ":ActaServiceImpl" as S
-participant ":Autorizador" as AU
-participant ":ActaFinalRepository" as AC
-participant ":AlumnoInscriptoRepository" as IR
-participant ":NotaRepository" as NR
-participant ":CalculadoraCondicion" as CC
-participant ":AuditoriaService" as AUD
+title SD - closeFinalRecord(finalRecordId)
+actor "Teacher" as U
+participant ":FinalRecordController" as C
+participant ":FinalRecordServiceImpl" as S
+participant ":Authorizer" as AU
+participant ":FinalRecordRepository" as FR
+participant ":EnrollmentRepository" as ER
+participant ":GradeRepository" as GR
+participant ":CourseStatusCalculator" as CC
+participant ":AuditService" as AUD
 
-Profesor -> C : cerrarActa()
-C -> S : cerrar(actaId)
-S -> AC : findById(actaId)
-AC --> S : acta
-S -> AU : exigirProfesorDeComision(comisionId)
-S -> IR : findRegularesByComision(comisionId)
-IR --> S : inscriptos
-S -> NR : findByExamen(examenFinalId)
-NR --> S : notas finales
-alt todos los inscriptos tienen nota
-  group transacción
-    loop por cada inscripto
-      S -> CC : resultadoFinal(valor)
-      CC --> S : APROBADO | DESAPROBADO
-      S -> IR : actualizarEstado(inscriptoId, estado, notaFinal)
+U -> C : close()
+C -> S : closeFinalRecord(finalRecordId)
+S -> FR : findById(finalRecordId)
+FR --> S : finalRecord
+S -> AU : requireCommissionTeacher(commissionId)
+S -> ER : findRegularByCommission(commissionId)
+ER --> S : enrollments
+S -> GR : findByExam(finalExamId)
+GR --> S : final grades
+alt every enrollment has a grade
+  group transaction
+    loop for each enrollment
+      S -> CC : finalResult(value)
+      CC --> S : PASSED | FAILED
+      S -> ER : updateStatus(enrollmentId,\nstatus, finalGrade)
     end
-    S -> AC : marcarCerrada(actaId, usuario, fecha)
-    S -> AUD : registrar("CIERRE_ACTA", "acta_final", actaId, "ABIERTA", "CERRADA", null)
+    S -> FR : markClosed(finalRecordId,\nuser, date)
+    S -> AUD : register("FINAL_RECORD_CLOSE",\n"final_record", finalRecordId,\n"OPEN", "CLOSED", null)
   end
   S --> C : ok
-  C --> Profesor : acta cerrada
-else faltan notas
-  S --> C : ValidacionException(alumnos sin nota)
-  C --> Profesor : lista de pendientes
+  C --> U : record closed
+else missing grades
+  S --> C : ValidationException(\nstudents without grade)
+  C --> U : pending list
 end
 @enduml

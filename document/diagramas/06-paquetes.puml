@@ -1,36 +1,38 @@
 @startuml paquetes
-!pragma layout smetana
 skinparam shadowing false
-title Paquetes del sistema (itec.backoffice)
+skinparam defaultFontName Arial
+skinparam nodesep 40
+skinparam ranksep 50
+title System packages (itec.backoffice)
 
 package "itec.backoffice" {
-  folder "view" as vista
+  folder "view" as view
   folder "controller" as ctrl
   folder "dto" as dto
+  folder "security" as sec
   folder "service" as srv
   folder "service.impl" as impl
   folder "rule" as rule
   folder "report" as rep
-  folder "security" as sec
-  folder "model" as model
   folder "exception" as exc
   folder "repository" as repo
+  folder "model" as model
   folder "configuration" as cfg
 }
 
-vista ..> ctrl
+view ..> ctrl
 ctrl ..> srv
 ctrl ..> dto
 ctrl ..> sec
+srv ..> dto
 impl ..|> srv
+impl ..> sec
 impl ..> rule
 impl ..> rep
-rep ..> model
+impl ..> exc
 impl ..> repo
 impl ..> model
-impl ..> exc
-impl ..> sec
-srv ..> dto
+rep ..> model
 rule ..> model
 repo ..> model
 repo ..> cfg

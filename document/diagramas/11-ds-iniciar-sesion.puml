@@ -1,31 +1,31 @@
 @startuml ds-iniciar-sesion
 skinparam shadowing false
-title DS - iniciarSesion(username, contraseña)
-actor Usuario
-participant ":AuthController" as C
+title SD - login(username, password)
+actor "User" as U
+participant ":LoginController" as C
 participant ":AuthServiceImpl" as A
 participant ":UserRepository" as R
 participant ":PasswordEncoder" as H
-participant ":Sesion" as SE
+participant ":Session" as SE
 
-Usuario -> C : login()
-C -> A : login(username, clave)
+U -> C : login()
+C -> A : login(username, password)
 A -> R : findByUsername(username)
 R --> A : Optional<User>
-alt usuario existe
-  A -> H : matches(clave, user.password)
+alt user exists
+  A -> H : matches(password, user.password)
   H --> A : boolean
 end
-alt usuario inexistente o contraseña incorrecta
-  A --> C : CredencialesInvalidasException
-  C --> Usuario : "Usuario o contraseña incorrectos"
-else usuario inactivo
-  A --> C : AccesoDenegadoException
-  C --> Usuario : "Usuario inactivo o sin permisos"
-else verificación correcta
-  A -> SE : iniciar(user)
+alt user not found or wrong password
+  A --> C : InvalidCredentialsException
+  C --> U : "Wrong username or password"
+else inactive user
+  A --> C : AccessDeniedException
+  C --> U : "Inactive user or no permissions"
+else valid credentials
+  A -> SE : start(user)
   A --> C : user
-  C -> C : abrirMenu(user.roles)
-  C --> Usuario : menú según roles
+  C -> C : openMenu(user.roles)
+  C --> U : menu by roles
 end
 @enduml

@@ -1,17 +1,17 @@
 @startuml dss-registrar-asistencia
 skinparam shadowing false
-title DSS - UC-09 Registrar asistencia
-actor "Profesor" as U
-participant ":Sistema" as S
-U -> S : seleccionarHorario(horarioId, fecha)
-S --> U : lista de alumnos inscriptos
-loop por cada alumno
-  U -> S : marcarAsistencia(inscriptoId, PRESENTE | AUSENTE)
+title SSD - UC-09 Register attendance
+actor "Teacher" as U
+participant ":System" as S
+U -> S : selectSchedule(scheduleId, date)
+S --> U : list of enrolled students
+loop for each student
+  U -> S : markAttendance(enrollmentId, PRESENT | ABSENT)
 end
-U -> S : confirmarAsistencia()
-alt profesor de la comisión y asistencia abierta
-  S --> U : asistencia guardada y regularidad recalculada
-else no es el profesor de la comisión o asistencia cerrada
-  S --> U : "Operación no permitida"
+U -> S : registerAttendance()
+alt commission teacher and attendance open
+  S --> U : attendance saved and\nregularity recalculated
+else not the commission teacher or attendance closed
+  S --> U : "Operation not allowed"
 end
 @enduml
