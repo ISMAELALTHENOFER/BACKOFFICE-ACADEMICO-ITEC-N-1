@@ -1,16 +1,26 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- */
-
 package itec.backoffice;
 
-/**
- *
- * @author Ismael
- */
-public class BackOffice {
+import itec.backoffice.dao.Conexion;
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+
+public class BackOffice extends Application {
+
+    @Override
+    public void start(Stage stage) throws Exception {
+        stage.setTitle("BackOffice ITEC");
+        stage.setScene(new Scene(FXMLLoader.load(BackOffice.class.getResource("view/login.fxml"))));
+        stage.show();
+    }
+
+    @Override
+    public void stop() {
+        Conexion.close();
+    }
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        launch(args);
     }
 }
