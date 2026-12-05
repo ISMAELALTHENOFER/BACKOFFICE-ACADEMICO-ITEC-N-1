@@ -1,0 +1,48 @@
+# Development overrides, loaded automatically by `docker compose up`.
+# Production ignores this file: `docker compose -f docker-compose.yml up -d --build`.
+# File watching uses polling because file events from Windows bind mounts do not reach Linux containers.
+
+services:
+  backend:
+    # Runs from source with Spring Boot DevTools: every change under src/ is recompiled and the app restarts.
+    build: !reset null
+    image: maven:3.9-eclipse-temurin-21
+    working_dir: /app
+    environment:
+      SPRING_DEVTOOLS_RESTART_POLLINTERVAL: 2s
+      SPRING_DEVTOOLS_RESTART_QUIETPERIOD: 1s
+    volumes:
+      - ../BackOffice-WEB:/app
+      - maven_repo:/root/.m2
+      - /app/target
+    command:
+      - sh
+      - -c
+      - |
+        mvn -B -q compile
+        mvn -B spring-boot:run &
+        touch /tmp/last-build
+        while sleep 2; do
+          if [ -n "$$(find src pom.xml -newer /tmp/last-build -print -quit)" ]; then
+            touch /tmp/last-build
+            echo "[dev] change detected, recompiling..."
+            mvn -B -q compile || echo "[dev] compilation failed, fix the error and save again"
+          fi
+        done
+
+  frontend:
+    # Next.js dev server with Fast Refresh over the mounted frontend repo.
+    build:
+      target: dev
+    command: ["npx", "next", "dev", "--webpack"]
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:${BACKEND_PORT:-8081}
+      NEXT_PUBLIC_FRONTEND_URL: http://localhost:3000
+      WATCHPACK_POLLING: "true"
+    volumes:
+      - ${FRONTEND_PATH:-../../BACKOFFICE-ACADEMICO-ITEC-N-1-FRONTEND}:/app
+      - /app/node_modules
+      - /app/.next
+
+volumes:
+  maven_repo:
