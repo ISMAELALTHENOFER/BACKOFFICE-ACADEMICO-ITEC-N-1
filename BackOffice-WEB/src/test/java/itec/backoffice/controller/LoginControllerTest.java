@@ -46,6 +46,21 @@ class LoginControllerTest {
     }
 
     @Test
+    void loginIgnoresStaleOrInvalidBearerToken() throws Exception {
+        when(authService.login("jdoe", "secret")).thenReturn("the.jwt.token");
+
+        mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(BODY)
+                        .header("Authorization", "Bearer null"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].token").value("the.jwt.token"));
+    }
+
+    @Test
+    void protectedEndpointWithInvalidTokenStillReturns401() throws Exception {
+        mvc.perform(get("/students").header("Authorization", "Bearer null")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void wrongCredentialsReturn401WithMessage() throws Exception {
         when(authService.login("jdoe", "secret")).thenThrow(new InvalidCredentialsException());
 
