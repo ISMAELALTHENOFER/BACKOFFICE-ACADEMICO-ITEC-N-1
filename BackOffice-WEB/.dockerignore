@@ -1,0 +1,10 @@
+target/
+.idea/
+.vscode/
+.settings/
+.project
+.classpath
+*.iml
+.git/
+.mvn/wrapper/maven-wrapper.jar
+HELP.md
