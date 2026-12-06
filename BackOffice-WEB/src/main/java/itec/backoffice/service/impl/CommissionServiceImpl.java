@@ -24,6 +24,7 @@ import itec.backoffice.service.NotFoundException;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 
@@ -105,6 +106,14 @@ public class CommissionServiceImpl implements CommissionService {
         schedule.setDayOfWeek(dayOfWeek);
         schedule.setTimeSlots(new HashSet<>(slots));
         return classScheduleRepository.save(schedule);
+    }
+
+    @Override
+    public List<ClassSchedule> schedules(Long commissionId) {
+        authorizer.requireCommissionTeacherOrStaff(find(commissionId));
+        return classScheduleRepository.findByCommissionId(commissionId).stream()
+                .sorted(Comparator.comparing(ClassSchedule::getDayOfWeek))
+                .toList();
     }
 
     @Override

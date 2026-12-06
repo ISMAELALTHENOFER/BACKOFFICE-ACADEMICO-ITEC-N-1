@@ -45,13 +45,14 @@ class CommissionServiceImplTest {
     private SemesterRepository semesters;
     private TeacherRepository teachers;
     private TimeSlotRepository slots;
+    private ClassScheduleRepository schedules;
     private CurrentUser currentUser;
     private CommissionServiceImpl service;
 
     @BeforeEach
     void setUp() {
         commissions = mock(CommissionRepository.class);
-        ClassScheduleRepository schedules = mock(ClassScheduleRepository.class);
+        schedules = mock(ClassScheduleRepository.class);
         subjects = mock(SubjectRepository.class);
         semesters = mock(SemesterRepository.class);
         teachers = mock(TeacherRepository.class);
@@ -233,5 +234,51 @@ class CommissionServiceImplTest {
         user(7L, Role.TEACHER);
 
         assertThatThrownBy(() -> service.get(5L)).isInstanceOf(AccessDeniedException.class);
+    }
+
+    private Commission commissionTaughtBy(long teacherUserId) {
+        Commission c = commission(SubjectStatus.ACTIVE);
+        User teacherUser = new User();
+        teacherUser.setId(teacherUserId);
+        Teacher t = new Teacher();
+        t.setUser(teacherUser);
+        c.setTeacher(t);
+        return c;
+    }
+
+    private ClassSchedule schedule(DayOfWeek day) {
+        ClassSchedule s = new ClassSchedule();
+        s.setDayOfWeek(day);
+        return s;
+    }
+
+    @Test
+    void schedulesReturnsCommissionSchedulesOrderedByDay() {
+        commissionTaughtBy(7L);
+        user(7L, Role.TEACHER);
+        ClassSchedule wednesday = schedule(DayOfWeek.WEDNESDAY);
+        ClassSchedule monday = schedule(DayOfWeek.MONDAY);
+        when(schedules.findByCommissionId(5L)).thenReturn(List.of(wednesday, monday));
+
+        assertThat(service.schedules(5L)).containsExactly(monday, wednesday);
+    }
+
+    @Test
+    void schedulesRejectsTeacherOfAnotherCommission() {
+        commissionTaughtBy(7L);
+        user(8L, Role.TEACHER);
+
+        assertThatThrownBy(() -> service.schedules(5L)).isInstanceOf(AccessDeniedException.class);
+        verify(schedules, never()).findByCommissionId(any());
+    }
+
+    @Test
+    void schedulesRejectsUnknownCommission() {
+        user(1L, Role.STAFF);
+        when(commissions.findById(5L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.schedules(5L))
+                .isInstanceOf(NotFoundException.class)
+                .hasMessage("Commission not found");
     }
 }
