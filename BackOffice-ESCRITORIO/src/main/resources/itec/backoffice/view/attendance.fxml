@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="itec.backoffice.controller.AttendanceController"
+      spacing="10">
+    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+    <Label text="Attendance" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Commission"/>
+        <ComboBox fx:id="commissionBox" prefWidth="320" promptText="Select a commission" onAction="#onCommission"/>
+        <Label fx:id="commissionStatusLabel" style="-fx-font-weight: bold;"/>
+    </HBox>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Schedule"/>
+        <ComboBox fx:id="scheduleBox" prefWidth="220" promptText="Select a schedule"/>
+        <Label text="Date"/>
+        <DatePicker fx:id="datePicker"/>
+        <Button fx:id="registerButton" text="Register attendance" onAction="#onRegister"/>
+    </HBox>
+    <TableView fx:id="markTable" editable="true" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="Select a commission to list its students"/></placeholder>
+        <columns>
+            <TableColumn fx:id="studentColumn" text="Student" prefWidth="320" editable="false"/>
+            <TableColumn fx:id="percentageColumn" text="Attendance" prefWidth="100" editable="false"/>
+            <TableColumn fx:id="courseStatusColumn" text="Course status" prefWidth="120" editable="false"/>
+            <TableColumn fx:id="markColumn" text="Mark" prefWidth="120"/>
+        </columns>
+    </TableView>
+    <HBox spacing="10">
+        <Button text="Attendance history" onAction="#onHistory"/>
+        <Button text="Justify absence" onAction="#onJustify"/>
+        <Button fx:id="closeButton" text="Close attendance" onAction="#onClose"/>
+        <Button fx:id="reopenButton" text="Reopen attendance" onAction="#onReopen"/>
+    </HBox>
+    <Label fx:id="historyLabel" wrapText="true"/>
+    <TableView fx:id="historyTable" prefHeight="180">
+        <placeholder><Label text="Select a student and open the attendance history"/></placeholder>
+        <columns>
+            <TableColumn fx:id="dateColumn" text="Date" prefWidth="110"/>
+            <TableColumn fx:id="historyStatusColumn" text="Status" prefWidth="110"/>
+            <TableColumn fx:id="reasonColumn" text="Reason" prefWidth="260"/>
+            <TableColumn fx:id="certificateColumn" text="Certificate" prefWidth="200"/>
+        </columns>
+    </TableView>
+</VBox>
