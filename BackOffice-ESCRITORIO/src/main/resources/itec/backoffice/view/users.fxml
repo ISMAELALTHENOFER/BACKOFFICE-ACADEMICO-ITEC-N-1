@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="itec.backoffice.controller.UsersController" spacing="10">
+    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+    <Label text="Users" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Role"/>
+        <ComboBox fx:id="roleFilter" onAction="#onRefresh"/>
+        <Button text="Refresh" onAction="#onRefresh"/>
+    </HBox>
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <columns>
+            <TableColumn fx:id="usernameColumn" text="Username" prefWidth="120"/>
+            <TableColumn fx:id="nameColumn" text="Name" prefWidth="180"/>
+            <TableColumn fx:id="dniColumn" text="DNI" prefWidth="90"/>
+            <TableColumn fx:id="emailColumn" text="Email" prefWidth="180"/>
+            <TableColumn fx:id="rolesColumn" text="Roles" prefWidth="140"/>
+            <TableColumn fx:id="activeColumn" text="Status" prefWidth="80"/>
+        </columns>
+    </TableView>
+    <GridPane hgap="10" vgap="6">
+        <Label text="Username" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+        <TextField fx:id="usernameField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Password" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+        <PasswordField fx:id="passwordField" promptText="On create or reset" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+        <Label text="Name" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+        <TextField fx:id="nameField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Last name" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+        <TextField fx:id="lastNameField" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+        <Label text="DNI" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+        <TextField fx:id="dniField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Email" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+        <TextField fx:id="emailField" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
+        <Label text="Phone" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+        <TextField fx:id="phoneField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Roles" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+        <HBox spacing="8" alignment="CENTER_LEFT" GridPane.rowIndex="3" GridPane.columnIndex="3">
+            <CheckBox fx:id="adminCheck" text="ADMIN"/>
+            <CheckBox fx:id="staffCheck" text="STAFF"/>
+            <CheckBox fx:id="teacherCheck" text="TEACHER"/>
+            <CheckBox fx:id="studentCheck" text="STUDENT"/>
+        </HBox>
+    </GridPane>
+    <HBox spacing="10">
+        <Button text="New" onAction="#onNew"/>
+        <Button text="Save" defaultButton="true" onAction="#onSave"/>
+        <Button fx:id="statusButton" text="Deactivate" onAction="#onToggleStatus"/>
+        <Button fx:id="resetPasswordButton" text="Reset password" onAction="#onResetPassword"/>
+    </HBox>
+</VBox>
