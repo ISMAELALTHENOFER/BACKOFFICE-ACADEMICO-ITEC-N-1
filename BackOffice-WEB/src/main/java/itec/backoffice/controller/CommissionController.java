@@ -87,6 +87,13 @@ public class CommissionController {
         return ApiResponse.ok("POST", "Schedule added", ScheduleResponse.of(s));
     }
 
+    @GetMapping("/{id}/schedules")
+    @PreAuthorize(READ)
+    public ApiResponse<List<ScheduleResponse>> schedules(@PathVariable Long id) {
+        return ApiResponse.ok("GET", "Schedules listed",
+                commissionService.schedules(id).stream().map(ScheduleResponse::of).toList());
+    }
+
     @PutMapping("/{id}/teacher")
     @PreAuthorize(MUTATE)
     public ApiResponse<CommissionResponse> assignTeacher(@PathVariable Long id, @RequestBody TeacherRequest r) {

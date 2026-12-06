@@ -1,9 +1,11 @@
 package itec.backoffice.controller;
 
+import itec.backoffice.model.ClassSchedule;
 import itec.backoffice.model.Commission;
 import itec.backoffice.model.Semester;
 import itec.backoffice.model.Subject;
 import itec.backoffice.model.Teacher;
+import itec.backoffice.model.TimeSlot;
 import itec.backoffice.model.User;
 import itec.backoffice.security.SecurityConfig;
 import itec.backoffice.service.BusinessRuleException;
@@ -18,7 +20,9 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.time.DayOfWeek;
 import java.util.List;
+import java.util.Set;
 
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -112,5 +116,33 @@ class CommissionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{\"teacherId\":3}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0]").value("The teacher is inactive"));
+    }
+
+    @Test
+    void teacherListsCommissionSchedules() throws Exception {
+        TimeSlot slot = new TimeSlot();
+        slot.setId(4L);
+        ClassSchedule schedule = new ClassSchedule();
+        schedule.setId(11L);
+        schedule.setCommission(commission());
+        schedule.setDayOfWeek(DayOfWeek.TUESDAY);
+        schedule.setTimeSlots(Set.of(slot));
+        when(commissionService.schedules(9L)).thenReturn(List.of(schedule));
+
+        mvc.perform(get("/commissions/9/schedules").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_TEACHER"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.meta.method").value("GET"))
+                .andExpect(jsonPath("$.meta.operation").value("Schedules listed"))
+                .andExpect(jsonPath("$.data[0].id").value(11))
+                .andExpect(jsonPath("$.data[0].commissionId").value(9))
+                .andExpect(jsonPath("$.data[0].dayOfWeek").value("TUESDAY"))
+                .andExpect(jsonPath("$.data[0].timeSlotIds[0]").value(4));
+    }
+
+    @Test
+    void studentCannotListCommissionSchedules() throws Exception {
+        mvc.perform(get("/commissions/9/schedules").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(commissionService);
     }
 }

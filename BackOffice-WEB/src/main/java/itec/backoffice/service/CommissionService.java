@@ -17,6 +17,9 @@ public interface CommissionService {
 
     ClassSchedule addSchedule(Long commissionId, DayOfWeek dayOfWeek, List<Long> timeSlotIds);
 
+    /** Schedules of a commission ordered by weekday; teachers only for their own commissions. */
+    List<ClassSchedule> schedules(Long commissionId);
+
     /** Assigns or replaces the commission's teacher. */
     Commission assignTeacher(Long commissionId, Long teacherId);
 }
