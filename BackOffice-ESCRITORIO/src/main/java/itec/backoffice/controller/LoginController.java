@@ -1,18 +1,22 @@
 package itec.backoffice.controller;
 
+import itec.backoffice.BackOffice;
 import itec.backoffice.model.User;
+import itec.backoffice.security.Session;
 import itec.backoffice.service.AuthException;
 import itec.backoffice.service.AuthService;
 import itec.backoffice.service.impl.AuthServiceImpl;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
+
+import java.io.IOException;
 
 public class LoginController {
 
@@ -45,10 +49,16 @@ public class LoginController {
         new Thread(task, "login").start();
     }
 
-    // shortcut: placeholder home screen, replace when the main window exists
     private void showHome(User user) {
-        Label welcome = new Label("Welcome, " + user.getName() + " " + user.getLastName());
-        Stage stage = (Stage) usernameField.getScene().getWindow();
-        stage.setScene(new Scene(new StackPane(welcome), 600, 400));
+        Session.start(user);
+        try {
+            Stage stage = (Stage) usernameField.getScene().getWindow();
+            stage.setScene(new Scene(FXMLLoader.load(BackOffice.class.getResource("view/main.fxml"))));
+            stage.centerOnScreen();
+        } catch (IOException e) {
+            Session.clear();
+            errorLabel.setText(Ui.message(e));
+            loginButton.setDisable(false);
+        }
     }
 }

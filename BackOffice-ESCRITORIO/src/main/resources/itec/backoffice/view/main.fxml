@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml" fx:id="root" fx:controller="itec.backoffice.controller.MainController"
+            prefWidth="1100" prefHeight="700">
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-background-color: #1f3a5f;">
+            <padding><Insets top="10" right="15" bottom="10" left="15"/></padding>
+            <Label text="BackOffice ITEC" style="-fx-text-fill: white; -fx-font-size: 16; -fx-font-weight: bold;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="userLabel" style="-fx-text-fill: white;"/>
+            <Button text="Log out" onAction="#onLogout"/>
+        </HBox>
+    </top>
+    <left>
+        <VBox fx:id="menu" spacing="6" prefWidth="190" style="-fx-background-color: #eef2f7;">
+            <padding><Insets top="15" right="10" bottom="15" left="10"/></padding>
+        </VBox>
+    </left>
+    <center>
+        <Label text="Select an option from the menu"/>
+    </center>
+</BorderPane>

@@ -19,7 +19,7 @@ public class AuthServiceImpl implements AuthService {
 
     public AuthServiceImpl() {
         // EMF is created lazily on first login so the window opens even if the DB is down
-        this(username -> new UserJpaController(Conexion.getEmf()).findUserByUsername(username));
+        this(username -> new UserJpaController(Conexion.getEmf()).findByUsername(username));
     }
 
     AuthServiceImpl(Function<String, Optional<User>> findByUsername) {
