@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="itec.backoffice.controller.EnrollmentsController"
+      spacing="10">
+    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+    <Label text="Enrollments" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Student career"/>
+        <ComboBox fx:id="studentCareerBox" prefWidth="320" promptText="Select a student career"/>
+        <Label text="Commission"/>
+        <ComboBox fx:id="commissionBox" prefWidth="320" promptText="Select a commission"/>
+    </HBox>
+    <HBox spacing="10">
+        <Button text="Enroll" defaultButton="true" onAction="#onEnroll"/>
+        <Button text="List by commission" onAction="#onListByCommission"/>
+        <Button text="List by student" onAction="#onListByStudent"/>
+    </HBox>
+    <TableView fx:id="enrollmentTable" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="No enrollments"/></placeholder>
+        <columns>
+            <TableColumn fx:id="idColumn" text="ID" prefWidth="60"/>
+            <TableColumn fx:id="studentColumn" text="Student" prefWidth="280"/>
+            <TableColumn fx:id="commissionColumn" text="Commission" prefWidth="280"/>
+            <TableColumn fx:id="statusColumn" text="Status" prefWidth="110"/>
+            <TableColumn fx:id="attendanceColumn" text="Attendance" prefWidth="100"/>
+            <TableColumn fx:id="enrolledAtColumn" text="Enrolled at" prefWidth="110"/>
+        </columns>
+    </TableView>
+</VBox>
