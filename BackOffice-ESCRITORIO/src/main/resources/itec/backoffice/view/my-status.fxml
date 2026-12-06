@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="itec.backoffice.controller.MyStatusController" spacing="10">
+    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+    <Label text="My academic status" style="-fx-font-size: 16; -fx-font-weight: bold;"/>
+    <Label fx:id="messageLabel"/>
+    <TableView fx:id="coursesTable" VBox.vgrow="ALWAYS"/>
+</VBox>
