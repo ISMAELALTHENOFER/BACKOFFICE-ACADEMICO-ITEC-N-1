@@ -247,12 +247,12 @@ class Student:
 
 
 students = []
-for career, cohort, count in [("PAS", 2025, 16), ("PAS", 2026, 18), ("RED", 2026, 10)]:
+for career, cohort, count in [("PAS", 2025, 8), ("PAS", 2026, 10), ("RED", 2026, 5)]:
     for _ in range(count):
         students.append(Student(career, cohort))
 students[3].quits_after = (2025, 2)
 students[11].quits_after = (2026, 1)
-students[40].quits_after = (2026, 1)
+students[20].quits_after = (2026, 1)
 for s in students:
     active = s.quits_after is None
     s.user = new_user(s.first, s.last, ["STUDENT"], (40000000, 47999999) if s.cohort == 2026 else (38000000, 46000000),
@@ -262,7 +262,7 @@ for s in students:
     s.sc[s.career] = next_id("student_career")
     rows["student_career"].append((s.sc[s.career], s.id, career_id[s.career], plan_id[s.career], s.cohort))
 # Two PAS students from the 2025 cohort also started the networking career in 2026
-for s in students[:16:7]:
+for s in students[:8:7]:
     s.sc["RED"], s.start["RED"] = next_id("student_career"), 2026
     rows["student_career"].append((s.sc["RED"], s.id, career_id["RED"], plan_id["RED"], 2026))
 
@@ -379,9 +379,6 @@ def run_commission(y, n, subj, group, index):
             present = rnd.random() < e["s"].presence
             status, reason, cert = "PRESENT", None, None
             aid = next_id("attendance")
-            when = at(d + timedelta(days=rnd.choice([0, 0, 0, 1, 2])), 19, 23)
-            audit("ATTENDANCE_ENTRY", "attendance", aid, None, "PRESENT" if present else "ABSENT", None,
-                  teacher["user"]["id"], when)
             if present:
                 e["present"] += 1
             elif rnd.random() < 0.18:
