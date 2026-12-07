@@ -104,6 +104,13 @@ class StudentServiceImplTest {
     }
 
     @Test
+    void createRejectsPhoneWithTooFewDigitsEvenWithDashes() {
+        PersonData data = new PersonData("jdoe", "secret", "John", "Doe", "12345678", "jdoe@mail.com", "12-34");
+
+        assertThatThrownBy(() -> service.create(data)).hasMessage("El teléfono debe tener entre 6 y 15 dígitos");
+    }
+
+    @Test
     void getByDniNotFound() {
         when(students.findByUserDni("99999999")).thenReturn(Optional.empty());
 
