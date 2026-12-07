@@ -49,14 +49,14 @@ public class TeacherController {
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<List<TeacherResponse>> list() {
-        return ApiResponse.ok("GET", "List teachers",
+        return ApiResponse.ok("GET", "Listado de profesores",
                 teacherService.list().stream().map(TeacherResponse::of).toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<TeacherResponse> get(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "Get teacher", TeacherResponse.of(teacherService.get(id)));
+        return ApiResponse.ok("GET", "Profesor obtenido", TeacherResponse.of(teacherService.get(id)));
     }
 
     @PostMapping
@@ -64,19 +64,19 @@ public class TeacherController {
     public ApiResponse<TeacherResponse> create(@RequestBody CreateTeacherRequest r) {
         Teacher teacher = teacherService.create(new PersonData(r.username(), r.password(), r.name(),
                 r.lastName(), r.dni(), r.email(), r.phone()));
-        return ApiResponse.ok("POST", "Teacher created", TeacherResponse.of(teacher));
+        return ApiResponse.ok("POST", "Profesor creado", TeacherResponse.of(teacher));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<TeacherResponse> modify(@PathVariable Long id, @RequestBody UpdateTeacherRequest r) {
         Teacher teacher = teacherService.modify(id, new PersonUpdate(r.name(), r.lastName(), r.email(), r.phone()));
-        return ApiResponse.ok("PUT", "Teacher updated", TeacherResponse.of(teacher));
+        return ApiResponse.ok("PUT", "Profesor actualizado", TeacherResponse.of(teacher));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<TeacherResponse> drop(@PathVariable Long id) {
-        return ApiResponse.ok("DELETE", "Teacher dropped", TeacherResponse.of(teacherService.drop(id)));
+        return ApiResponse.ok("DELETE", "Profesor dado de baja", TeacherResponse.of(teacherService.drop(id)));
     }
 }

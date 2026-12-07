@@ -26,12 +26,12 @@ public class GlobalExceptionHandler {
     // Covers inactive users at login and @PreAuthorize denials on any operation
     @ExceptionHandler(AccessDeniedException.class)
     ResponseEntity<ApiResponse<Void>> accessDenied(AccessDeniedException ex, HttpServletRequest req) {
-        return build(HttpStatus.FORBIDDEN, "Inactive user or no permissions", req);
+        return build(HttpStatus.FORBIDDEN, "Usuario inactivo o sin permisos", req);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ApiResponse<Void>> unreadable(HttpMessageNotReadableException ex, HttpServletRequest req) {
-        return build(HttpStatus.BAD_REQUEST, "Malformed request body", req);
+        return build(HttpStatus.BAD_REQUEST, "El cuerpo de la solicitud tiene un formato inválido", req);
     }
 
     @ExceptionHandler(NotFoundException.class)
@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
     // Safety net for unique constraints hit by concurrent requests that passed the service checks
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<ApiResponse<Void>> integrity(DataIntegrityViolationException ex, HttpServletRequest req) {
-        return build(HttpStatus.CONFLICT, "The data conflicts with an existing record", req);
+        return build(HttpStatus.CONFLICT, "Los datos entran en conflicto con un registro existente", req);
     }
 
     @ExceptionHandler(BusinessRuleException.class)
@@ -58,12 +58,12 @@ public class GlobalExceptionHandler {
     // Wrong types in path/query parameters (e.g. /students/abc) answer with the envelope, never Spring's default body
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     ResponseEntity<ApiResponse<Void>> typeMismatch(MethodArgumentTypeMismatchException ex, HttpServletRequest req) {
-        return build(HttpStatus.BAD_REQUEST, "Invalid value for parameter '" + ex.getName() + "'", req);
+        return build(HttpStatus.BAD_REQUEST, "Valor inválido para el parámetro '" + ex.getName() + "'", req);
     }
 
     @ExceptionHandler(MissingServletRequestParameterException.class)
     ResponseEntity<ApiResponse<Void>> missingParameter(MissingServletRequestParameterException ex, HttpServletRequest req) {
-        return build(HttpStatus.BAD_REQUEST, "Missing parameter '" + ex.getParameterName() + "'", req);
+        return build(HttpStatus.BAD_REQUEST, "Falta el parámetro '" + ex.getParameterName() + "'", req);
     }
 
     private ResponseEntity<ApiResponse<Void>> build(HttpStatus status, String message, HttpServletRequest req) {

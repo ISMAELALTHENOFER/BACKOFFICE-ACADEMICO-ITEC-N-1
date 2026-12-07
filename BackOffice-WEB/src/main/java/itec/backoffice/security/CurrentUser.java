@@ -20,9 +20,9 @@ public class CurrentUser {
     public User get() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null) {
-            throw new AccessDeniedException("Not authenticated");
+            throw new AccessDeniedException("No autenticado");
         }
         return userRepository.findByUsername(auth.getName())
-                .orElseThrow(() -> new AccessDeniedException("Inactive user or no permissions"));
+                .orElseThrow(() -> new AccessDeniedException("Usuario inactivo o sin permisos"));
     }
 }

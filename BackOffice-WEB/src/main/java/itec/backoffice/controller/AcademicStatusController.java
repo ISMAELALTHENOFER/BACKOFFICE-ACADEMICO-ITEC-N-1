@@ -22,6 +22,6 @@ public class AcademicStatusController {
     @PreAuthorize("hasRole('STUDENT')")
     public ApiResponse<AcademicStatus> academicStatus() {
         AcademicStatus status = reportService.myAcademicStatus();
-        return ApiResponse.ok("GET", status.message() != null ? status.message() : "Academic status", status);
+        return ApiResponse.ok("GET", status.message() != null ? status.message() : "Situación académica", status);
     }
 }

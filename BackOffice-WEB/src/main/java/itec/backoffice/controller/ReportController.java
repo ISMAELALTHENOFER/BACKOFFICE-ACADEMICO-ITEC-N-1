@@ -33,26 +33,26 @@ public class ReportController {
     @PreAuthorize(REPORT_ROLES)
     public ApiResponse<AttendanceReport> attendance(@RequestParam Long commissionId) {
         AttendanceReport report = reportService.attendanceReport(commissionId);
-        return ApiResponse.ok("GET", report.message() != null ? report.message() : "Attendance report", report);
+        return ApiResponse.ok("GET", report.message() != null ? report.message() : "Reporte de asistencia", report);
     }
 
     @GetMapping("/performance")
     @PreAuthorize(REPORT_ROLES)
     public ApiResponse<PerformanceReport> performance(@RequestParam Long studentId) {
         PerformanceReport report = reportService.performanceReport(studentId);
-        return ApiResponse.ok("GET", report.message() != null ? report.message() : "Performance report", report);
+        return ApiResponse.ok("GET", report.message() != null ? report.message() : "Reporte de rendimiento", report);
     }
 
     @GetMapping("/at-risk")
     @PreAuthorize(REPORT_ROLES)
     public ApiResponse<List<AtRiskStudent>> atRisk(@RequestParam Long commissionId) {
-        return ApiResponse.ok("GET", "At-risk students report", reportService.atRiskStudents(commissionId));
+        return ApiResponse.ok("GET", "Reporte de alumnos en riesgo", reportService.atRiskStudents(commissionId));
     }
 
     @GetMapping("/record-book")
     @PreAuthorize(REPORT_ROLES)
     public ApiResponse<List<CourseResult>> recordBook(@RequestParam Long commissionId) {
-        return ApiResponse.ok("GET", "Record book", reportService.recordBook(commissionId));
+        return ApiResponse.ok("GET", "Libro de actas", reportService.recordBook(commissionId));
     }
 
     @GetMapping("/record-book/export")

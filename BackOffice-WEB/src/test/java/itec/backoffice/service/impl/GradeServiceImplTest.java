@@ -130,7 +130,7 @@ class GradeServiceImplTest {
 
         assertThatThrownBy(() -> service.registerGrade(10L, 100L, new BigDecimal("7")))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessageContaining("not enrolled");
+                .hasMessageContaining("no está cursando");
     }
 
     @Test
@@ -142,7 +142,7 @@ class GradeServiceImplTest {
 
         assertThatThrownBy(() -> service.registerGrade(11L, 100L, new BigDecimal("9")))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessageContaining("failed midterm");
+                .hasMessageContaining("parcial desaprobado");
 
         when(gradeRepository.findByEnrollmentIdAndExamId(100L, 10L))
                 .thenReturn(Optional.of(grade(1L, midterm, "5.9")));

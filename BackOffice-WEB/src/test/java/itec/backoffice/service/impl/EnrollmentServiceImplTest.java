@@ -89,7 +89,7 @@ class EnrollmentServiceImplTest {
         studentCareer.getStudent().setStatus(PersonStatus.INACTIVE);
 
         assertThatThrownBy(() -> service.enroll(100L, 200L))
-                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("Inactive student");
+                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("alumno inactivo");
         verify(enrollments, never()).save(any());
     }
 
@@ -98,7 +98,7 @@ class EnrollmentServiceImplTest {
         commission.getSubject().setStatus(SubjectStatus.INACTIVE);
 
         assertThatThrownBy(() -> service.enroll(100L, 200L))
-                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("Inactive subject");
+                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("materia inactiva");
         verify(enrollments, never()).save(any());
     }
 
@@ -109,7 +109,7 @@ class EnrollmentServiceImplTest {
         commission.getSubject().setStudyPlan(other);
 
         assertThatThrownBy(() -> service.enroll(100L, 200L))
-                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("study plan");
+                .isInstanceOf(BusinessRuleException.class).hasMessageContaining("plan de estudios");
     }
 
     @Test

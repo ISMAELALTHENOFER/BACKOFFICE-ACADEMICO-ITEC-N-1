@@ -66,7 +66,7 @@ class LoginControllerTest {
 
         mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.meta.operation").value("Wrong username or password"));
+                .andExpect(jsonPath("$.meta.operation").value("Usuario o contraseña incorrectos"));
     }
 
     @Test
@@ -75,7 +75,7 @@ class LoginControllerTest {
 
         mvc.perform(post("/auth/login").contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.meta.operation").value("Inactive user or no permissions"));
+                .andExpect(jsonPath("$.meta.operation").value("Usuario inactivo o sin permisos"));
     }
 
     @Test

@@ -43,7 +43,7 @@ public class SubjectServiceImpl implements SubjectService {
     public Subject create(String code, String name, Long studyPlanId, Integer year, Integer semester) {
         validate(code, name, studyPlanId, year, semester);
         if (subjectRepository.existsByCode(code.trim())) {
-            throw new ConflictException("A subject with that code already exists");
+            throw new ConflictException("Ya existe una materia con ese código");
         }
         Subject subject = new Subject();
         subject.setStatus(SubjectStatus.ACTIVE);
@@ -56,7 +56,7 @@ public class SubjectServiceImpl implements SubjectService {
         validate(code, name, studyPlanId, year, semester);
         Subject subject = find(id);
         if (subjectRepository.existsByCodeAndIdNot(code.trim(), id)) {
-            throw new ConflictException("A subject with that code already exists");
+            throw new ConflictException("Ya existe una materia con ese código");
         }
         apply(subject, code, name, findPlan(studyPlanId), year, semester);
         return subjectRepository.save(subject);
@@ -81,10 +81,10 @@ public class SubjectServiceImpl implements SubjectService {
         Subject subject = find(id);
         Subject prerequisite = find(prerequisiteId);
         if (subject.getId().equals(prerequisite.getId())) {
-            throw new BusinessRuleException("A subject cannot be its own prerequisite");
+            throw new BusinessRuleException("Una materia no puede ser correlativa de sí misma");
         }
         if (prerequisiteValidator.createsCycle(subject, prerequisite)) {
-            throw new BusinessRuleException("The prerequisite creates a cycle");
+            throw new BusinessRuleException("La correlativa genera un ciclo");
         }
         subject.getPrerequisites().add(prerequisite);
         return List.copyOf(subjectRepository.save(subject).getPrerequisites());
@@ -99,20 +99,20 @@ public class SubjectServiceImpl implements SubjectService {
     }
 
     private Subject find(Long id) {
-        return subjectRepository.findById(id).orElseThrow(() -> new NotFoundException("Subject not found"));
+        return subjectRepository.findById(id).orElseThrow(() -> new NotFoundException("Materia no encontrada"));
     }
 
     private StudyPlan findPlan(Long id) {
-        return studyPlanRepository.findById(id).orElseThrow(() -> new NotFoundException("Study plan not found"));
+        return studyPlanRepository.findById(id).orElseThrow(() -> new NotFoundException("Plan de estudios no encontrado"));
     }
 
     private static void validate(String code, String name, Long studyPlanId, Integer year, Integer semester) {
         if (code == null || code.isBlank() || name == null || name.isBlank()
                 || studyPlanId == null || year == null || semester == null) {
-            throw new BusinessRuleException("Code, name, study plan, year and semester are required");
+            throw new BusinessRuleException("El código, el nombre, el plan de estudios, el año y el cuatrimestre son obligatorios");
         }
         if (year < 1 || (semester != 1 && semester != 2)) {
-            throw new BusinessRuleException("Year must be positive and semester must be 1 or 2");
+            throw new BusinessRuleException("El año debe ser positivo y el cuatrimestre debe ser 1 o 2");
         }
     }
 

@@ -69,10 +69,10 @@ public class FinalRecordServiceImpl implements FinalRecordService {
     @Transactional
     public FinalRecord create(Long commissionId, LocalDate date, String description) {
         Commission commission = commissionRepository.findById(commissionId)
-                .orElseThrow(() -> new NotFoundException("Commission not found"));
+                .orElseThrow(() -> new NotFoundException("Comisión no encontrada"));
         authorizer.requireCommissionTeacher(commission);
         if (date == null) {
-            throw new BusinessRuleException("The exam date is required");
+            throw new BusinessRuleException("La fecha de la evaluación es obligatoria");
         }
         Exam exam = new Exam();
         exam.setCommission(commission);
@@ -100,20 +100,20 @@ public class FinalRecordServiceImpl implements FinalRecordService {
         Commission commission = record.getExam().getCommission();
         authorizer.requireCommissionTeacher(commission);
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new NotFoundException("Enrollment not found"));
+                .orElseThrow(() -> new NotFoundException("Inscripción no encontrada"));
         if (!enrollment.getCommission().getId().equals(commission.getId())) {
-            throw new BusinessRuleException("The student is not enrolled in this commission");
+            throw new BusinessRuleException("El alumno no está inscripto en esta comisión");
         }
         if (enrollment.getStatus() != CourseStatus.REGULAR) {
-            throw new BusinessRuleException("Only students with REGULAR status can take the final exam");
+            throw new BusinessRuleException("Solo los alumnos en condición REGULAR pueden rendir el examen final");
         }
         List<Subject> missing = missingPrerequisites(enrollment);
         if (!missing.isEmpty()) {
-            throw new BusinessRuleException("Missing approved prerequisites: "
+            throw new BusinessRuleException("Correlativas aprobadas faltantes: "
                     + missing.stream().map(Subject::getName).collect(Collectors.joining(", ")));
         }
         if (gradeRepository.findByEnrollmentIdAndExamId(enrollmentId, record.getExam().getId()).isPresent()) {
-            throw new ConflictException("The student already has a grade for this exam");
+            throw new ConflictException("El alumno ya tiene una nota para esta evaluación");
         }
         Grade saved = new Grade();
         saved.setEnrollment(enrollment);
@@ -142,7 +142,7 @@ public class FinalRecordServiceImpl implements FinalRecordService {
                 })
                 .toList();
         if (!pending.isEmpty()) {
-            throw new BusinessRuleException("Students without final grade: " + String.join(", ", pending));
+            throw new BusinessRuleException("Alumnos sin nota final: " + String.join(", ", pending));
         }
         for (Grade grade : grades.values()) {
             Enrollment enrollment = grade.getEnrollment();
@@ -161,11 +161,11 @@ public class FinalRecordServiceImpl implements FinalRecordService {
     @Transactional
     public FinalRecord reopen(Long finalRecordId, String reason) {
         if (reason == null || reason.isBlank()) {
-            throw new BusinessRuleException("A reason is required to reopen a final record");
+            throw new BusinessRuleException("Debe indicar un motivo para reabrir el acta de final");
         }
         FinalRecord record = find(finalRecordId);
         if (record.getStatus() != RecordStatus.CLOSED) {
-            throw new ConflictException("The final record is not closed");
+            throw new ConflictException("El acta de final no está cerrada");
         }
         for (Grade grade : gradeRepository.findByExamId(record.getExam().getId())) {
             Enrollment enrollment = grade.getEnrollment();
@@ -181,12 +181,12 @@ public class FinalRecordServiceImpl implements FinalRecordService {
     }
 
     private FinalRecord find(Long id) {
-        return finalRecordRepository.findById(id).orElseThrow(() -> new NotFoundException("Final record not found"));
+        return finalRecordRepository.findById(id).orElseThrow(() -> new NotFoundException("Acta de final no encontrada"));
     }
 
     private static void requireOpen(FinalRecord record) {
         if (record.getStatus() == RecordStatus.CLOSED) {
-            throw new ConflictException("The final record is closed");
+            throw new ConflictException("El acta de final está cerrada");
         }
     }
 

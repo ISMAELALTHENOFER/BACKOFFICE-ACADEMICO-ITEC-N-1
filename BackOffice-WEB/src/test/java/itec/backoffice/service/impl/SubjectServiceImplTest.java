@@ -65,7 +65,7 @@ class SubjectServiceImplTest {
 
         assertThatThrownBy(() -> service.create("MAT1", "Math", 1L, 1, 1))
                 .isInstanceOf(ConflictException.class)
-                .hasMessage("A subject with that code already exists");
+                .hasMessage("Ya existe una materia con ese código");
         verify(subjects, never()).save(any());
     }
 
@@ -80,7 +80,7 @@ class SubjectServiceImplTest {
 
         assertThatThrownBy(() -> service.create("MAT1", "Math", 9L, 1, 1))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Study plan not found");
+                .hasMessage("Plan de estudios no encontrado");
     }
 
     @Test
@@ -89,7 +89,7 @@ class SubjectServiceImplTest {
 
         assertThatThrownBy(() -> service.update(9L, "MAT1", "Math", 1L, 1, 1))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Subject not found");
+                .hasMessage("Materia no encontrada");
     }
 
     @Test
@@ -139,7 +139,7 @@ class SubjectServiceImplTest {
 
         assertThatThrownBy(() -> service.addPrerequisite(1L, 1L))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("A subject cannot be its own prerequisite");
+                .hasMessage("Una materia no puede ser correlativa de sí misma");
     }
 
     @Test
@@ -153,7 +153,7 @@ class SubjectServiceImplTest {
         // A requiring C would close A -> C -> B -> A
         assertThatThrownBy(() -> service.addPrerequisite(1L, 3L))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("The prerequisite creates a cycle");
+                .hasMessage("La correlativa genera un ciclo");
         assertThat(a.getPrerequisites()).isEmpty();
     }
 

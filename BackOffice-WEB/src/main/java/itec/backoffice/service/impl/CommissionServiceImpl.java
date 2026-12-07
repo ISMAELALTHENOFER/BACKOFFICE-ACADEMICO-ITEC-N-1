@@ -72,12 +72,12 @@ public class CommissionServiceImpl implements CommissionService {
     @Override
     public Commission create(Long subjectId, Long semesterId, Long teacherId) {
         if (subjectId == null || semesterId == null || teacherId == null) {
-            throw new BusinessRuleException("Subject, semester and teacher are required");
+            throw new BusinessRuleException("La materia, el cuatrimestre y el profesor son obligatorios");
         }
         Subject subject = subjectRepository.findById(subjectId)
-                .orElseThrow(() -> new NotFoundException("Subject not found"));
+                .orElseThrow(() -> new NotFoundException("Materia no encontrada"));
         Semester semester = semesterRepository.findById(semesterId)
-                .orElseThrow(() -> new NotFoundException("Semester not found"));
+                .orElseThrow(() -> new NotFoundException("Cuatrimestre no encontrado"));
         Teacher teacher = findTeacher(teacherId);
         requireActive(subject, teacher);
         Commission commission = new Commission();
@@ -91,15 +91,15 @@ public class CommissionServiceImpl implements CommissionService {
     @Override
     public ClassSchedule addSchedule(Long commissionId, DayOfWeek dayOfWeek, List<Long> timeSlotIds) {
         if (dayOfWeek == null || dayOfWeek == DayOfWeek.SATURDAY || dayOfWeek == DayOfWeek.SUNDAY) {
-            throw new BusinessRuleException("Day must be from Monday to Friday");
+            throw new BusinessRuleException("El día debe ser de lunes a viernes");
         }
         if (timeSlotIds == null || timeSlotIds.isEmpty()) {
-            throw new BusinessRuleException("At least one time slot is required");
+            throw new BusinessRuleException("Debe indicar al menos un módulo horario");
         }
         Commission commission = find(commissionId);
         List<TimeSlot> slots = timeSlotRepository.findAllById(timeSlotIds);
         if (slots.size() != new HashSet<>(timeSlotIds).size()) {
-            throw new NotFoundException("Time slot not found");
+            throw new NotFoundException("Módulo horario no encontrado");
         }
         ClassSchedule schedule = new ClassSchedule();
         schedule.setCommission(commission);
@@ -119,7 +119,7 @@ public class CommissionServiceImpl implements CommissionService {
     @Override
     public Commission assignTeacher(Long commissionId, Long teacherId) {
         if (teacherId == null) {
-            throw new BusinessRuleException("Teacher is required");
+            throw new BusinessRuleException("El profesor es obligatorio");
         }
         Commission commission = find(commissionId);
         Teacher teacher = findTeacher(teacherId);
@@ -129,19 +129,19 @@ public class CommissionServiceImpl implements CommissionService {
     }
 
     private Commission find(Long id) {
-        return commissionRepository.findById(id).orElseThrow(() -> new NotFoundException("Commission not found"));
+        return commissionRepository.findById(id).orElseThrow(() -> new NotFoundException("Comisión no encontrada"));
     }
 
     private Teacher findTeacher(Long id) {
-        return teacherRepository.findById(id).orElseThrow(() -> new NotFoundException("Teacher not found"));
+        return teacherRepository.findById(id).orElseThrow(() -> new NotFoundException("Profesor no encontrado"));
     }
 
     private static void requireActive(Subject subject, Teacher teacher) {
         if (subject.getStatus() != SubjectStatus.ACTIVE) {
-            throw new BusinessRuleException("The subject is inactive");
+            throw new BusinessRuleException("La materia está inactiva");
         }
         if (teacher.getStatus() != PersonStatus.ACTIVE) {
-            throw new BusinessRuleException("The teacher is inactive");
+            throw new BusinessRuleException("El profesor está inactivo");
         }
     }
 }

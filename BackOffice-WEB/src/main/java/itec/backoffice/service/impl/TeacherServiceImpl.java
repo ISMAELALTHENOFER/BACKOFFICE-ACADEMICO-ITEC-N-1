@@ -36,7 +36,7 @@ public class TeacherServiceImpl implements TeacherService {
 
     @Override
     public Teacher get(Long id) {
-        return teacherRepository.findById(id).orElseThrow(() -> new NotFoundException("Teacher not found"));
+        return teacherRepository.findById(id).orElseThrow(() -> new NotFoundException("Profesor no encontrado"));
     }
 
     @Override

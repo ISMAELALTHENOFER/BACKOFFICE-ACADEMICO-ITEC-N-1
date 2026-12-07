@@ -250,8 +250,8 @@ class ReportServiceImplTest {
 
         String csv = service.exportRecordBookCsv(10L);
 
-        assertThat(csv).isEqualTo("Student,Midterms,Makeups,Final,Condition\n"
-                + "\"Doe \"\"JJ\"\", John\",7.0 / 6.5,,,REGULAR\n");
+        assertThat(csv).isEqualTo("Alumno,Parciales,Recuperatorios,Final,Condición\n"
+                + "\"Doe \"\"JJ\"\", John\",7.0 / 6.5,,,Regular\n");
     }
 
     @Test

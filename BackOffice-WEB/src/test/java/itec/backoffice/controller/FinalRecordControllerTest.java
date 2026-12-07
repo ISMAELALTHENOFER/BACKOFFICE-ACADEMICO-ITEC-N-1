@@ -74,10 +74,10 @@ class FinalRecordControllerTest {
 
     @Test
     void closeWithMissingGradesReturns400() throws Exception {
-        when(finalRecordService.close(30L)).thenThrow(new BusinessRuleException("Students without final grade: Diaz Ana"));
+        when(finalRecordService.close(30L)).thenThrow(new BusinessRuleException("Alumnos sin nota final: Diaz Ana"));
 
         mvc.perform(post("/final-records/30/close").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_TEACHER"))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0]").value("Students without final grade: Diaz Ana"));
+                .andExpect(jsonPath("$.errors[0]").value("Alumnos sin nota final: Diaz Ana"));
     }
 }

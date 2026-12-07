@@ -76,12 +76,12 @@ class TeacherControllerTest {
 
     @Test
     void invalidEmailReturns400() throws Exception {
-        when(service.modify(eq(2L), any())).thenThrow(new BusinessRuleException("Invalid email"));
+        when(service.modify(eq(2L), any())).thenThrow(new BusinessRuleException("Correo electrónico inválido"));
 
         mvc.perform(put("/teachers/2").with(as("STAFF")).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Ada\",\"lastName\":\"King\",\"email\":\"bad\"}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0]").value("Invalid email"));
+                .andExpect(jsonPath("$.errors[0]").value("Correo electrónico inválido"));
     }
 
     private static Teacher teacher() {

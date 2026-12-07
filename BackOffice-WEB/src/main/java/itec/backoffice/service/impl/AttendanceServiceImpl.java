@@ -67,26 +67,26 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Transactional
     public List<Attendance> register(Long scheduleId, LocalDate date, List<Mark> marks) {
         ClassSchedule schedule = classScheduleRepository.findById(scheduleId)
-                .orElseThrow(() -> new NotFoundException("Class schedule not found"));
+                .orElseThrow(() -> new NotFoundException("Horario de cursada no encontrado"));
         Commission commission = schedule.getCommission();
         authorizer.requireCommissionTeacher(commission);
         requireOpen(commission);
         if (date == null || date.getDayOfWeek() != schedule.getDayOfWeek()) {
-            throw new BusinessRuleException("The date does not match the schedule's day of week");
+            throw new BusinessRuleException("La fecha no coincide con el día de la semana del horario");
         }
         if (marks == null || marks.isEmpty()) {
-            throw new BusinessRuleException("At least one attendance mark is required");
+            throw new BusinessRuleException("Debe registrar al menos una asistencia");
         }
 
         List<Attendance> saved = new ArrayList<>();
         for (Mark mark : marks) {
             if (mark.status() != AttendanceStatus.PRESENT && mark.status() != AttendanceStatus.ABSENT) {
-                throw new BusinessRuleException("Attendance status must be PRESENT or ABSENT");
+                throw new BusinessRuleException("El estado de asistencia debe ser PRESENT o ABSENT");
             }
             Enrollment enrollment = enrollmentRepository.findById(mark.enrollmentId())
-                    .orElseThrow(() -> new NotFoundException("Enrollment not found"));
+                    .orElseThrow(() -> new NotFoundException("Inscripción no encontrada"));
             if (!enrollment.getCommission().getId().equals(commission.getId())) {
-                throw new BusinessRuleException("The student is not enrolled in this commission");
+                throw new BusinessRuleException("El alumno no está inscripto en esta comisión");
             }
             Attendance attendance = attendanceRepository
                     .findByEnrollmentIdAndScheduleIdAndDate(enrollment.getId(), scheduleId, date)
@@ -111,15 +111,15 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Transactional
     public Attendance justify(Long attendanceId, String reason, String certificate) {
         if (reason == null || reason.isBlank()) {
-            throw new BusinessRuleException("A reason is required to justify an absence");
+            throw new BusinessRuleException("Debe indicar un motivo para justificar la inasistencia");
         }
         Attendance attendance = attendanceRepository.findById(attendanceId)
-                .orElseThrow(() -> new NotFoundException("Attendance not found"));
+                .orElseThrow(() -> new NotFoundException("Asistencia no encontrada"));
         Commission commission = attendance.getEnrollment().getCommission();
         authorizer.requireCommissionTeacherOrStaff(commission);
         requireOpen(commission);
         if (attendance.getStatus() != AttendanceStatus.ABSENT) {
-            throw new BusinessRuleException("Only absences can be justified");
+            throw new BusinessRuleException("Solo se pueden justificar inasistencias");
         }
         attendance.setStatus(AttendanceStatus.JUSTIFIED);
         attendance.setReason(reason);
@@ -134,7 +134,7 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Transactional(readOnly = true)
     public AttendanceHistory history(Long enrollmentId) {
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new NotFoundException("Enrollment not found"));
+                .orElseThrow(() -> new NotFoundException("Inscripción no encontrada"));
         authorizer.requireCommissionTeacherOrStaff(enrollment.getCommission());
         List<Attendance> all = attendanceRepository.findByEnrollmentCommissionId(enrollment.getCommission().getId());
         int classesHeld = classesHeld(all);
@@ -153,7 +153,7 @@ public class AttendanceServiceImpl implements AttendanceService {
         authorizer.requireCommissionTeacher(commission);
         requireOpen(commission);
         if (attendanceRepository.findByEnrollmentCommissionId(commissionId).isEmpty()) {
-            throw new BusinessRuleException("No records");
+            throw new BusinessRuleException("Sin registros");
         }
         List<Enrollment> enrollments = updatePercentages(commission);
         for (Enrollment e : enrollments) {
@@ -173,11 +173,11 @@ public class AttendanceServiceImpl implements AttendanceService {
     @Transactional
     public List<Enrollment> reopen(Long commissionId, String reason) {
         if (reason == null || reason.isBlank()) {
-            throw new BusinessRuleException("A reason is required to reopen attendance");
+            throw new BusinessRuleException("Debe indicar un motivo para reabrir la asistencia");
         }
         Commission commission = findCommission(commissionId);
         if (!commission.isAttendanceClosed()) {
-            throw new ConflictException("Attendance is not closed");
+            throw new ConflictException("La asistencia no está cerrada");
         }
         List<Enrollment> enrollments = enrollmentRepository.findByCommissionId(commissionId);
         // Undo only the statuses closing attendance sets; PASSED/FAILED come from final records
@@ -192,12 +192,12 @@ public class AttendanceServiceImpl implements AttendanceService {
     }
 
     private Commission findCommission(Long id) {
-        return commissionRepository.findById(id).orElseThrow(() -> new NotFoundException("Commission not found"));
+        return commissionRepository.findById(id).orElseThrow(() -> new NotFoundException("Comisión no encontrada"));
     }
 
     private static void requireOpen(Commission commission) {
         if (commission.isAttendanceClosed()) {
-            throw new ConflictException("Attendance is closed for this commission");
+            throw new ConflictException("La asistencia de esta comisión está cerrada");
         }
     }
 

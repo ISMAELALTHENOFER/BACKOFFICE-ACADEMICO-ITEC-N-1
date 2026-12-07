@@ -48,12 +48,12 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     public Student get(Long id) {
-        return studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Student not found"));
+        return studentRepository.findById(id).orElseThrow(() -> new NotFoundException("Alumno no encontrado"));
     }
 
     @Override
     public Student getByDni(String dni) {
-        return studentRepository.findByUserDni(dni).orElseThrow(() -> new NotFoundException("Student not found"));
+        return studentRepository.findByUserDni(dni).orElseThrow(() -> new NotFoundException("Alumno no encontrado"));
     }
 
     @Override
@@ -87,17 +87,17 @@ public class StudentServiceImpl implements StudentService {
     public StudentCareer enrollInCareer(Long studentId, Long studyPlanId, Integer enrollmentYear) {
         Student student = get(studentId);
         if (student.getStatus() != PersonStatus.ACTIVE) {
-            throw new BusinessRuleException("Inactive students cannot be enrolled");
+            throw new BusinessRuleException("No se puede inscribir a alumnos inactivos");
         }
         if (enrollmentYear == null) {
-            throw new BusinessRuleException("enrollmentYear is required");
+            throw new BusinessRuleException("El año de ingreso es obligatorio");
         }
         StudyPlan plan = studyPlanId == null ? null : studyPlanRepository.findById(studyPlanId).orElse(null);
         if (plan == null) {
-            throw new NotFoundException("Study plan not found");
+            throw new NotFoundException("Plan de estudios no encontrado");
         }
         if (studentCareerRepository.existsByStudentIdAndCareerId(studentId, plan.getCareer().getId())) {
-            throw new ConflictException("The student is already enrolled in that career");
+            throw new ConflictException("El alumno ya está inscripto en esa carrera");
         }
         StudentCareer studentCareer = new StudentCareer();
         studentCareer.setStudent(student);
@@ -115,21 +115,21 @@ public class StudentServiceImpl implements StudentService {
 
     // Shared with TeacherServiceImpl: validates RN-04 and creates the user with its role (RN-05)
     static User newUser(PersonData data, Role role, UserRepository userRepository, PasswordEncoder encoder) {
-        required(data.username(), "username", 50);
-        required(data.password(), "password", 255);
-        required(data.dni(), "dni", 8);
+        required(data.username(), "nombre de usuario", 50);
+        required(data.password(), "contraseña", 255);
+        required(data.dni(), "DNI", 8);
         if (!data.dni().matches("\\d{7,8}")) {
-            throw new BusinessRuleException("DNI must have 7 or 8 digits");
+            throw new BusinessRuleException("El DNI debe tener 7 u 8 dígitos");
         }
         validate(data.name(), data.lastName(), data.email(), data.phone());
         if (userRepository.existsByUsername(data.username())) {
-            throw new ConflictException("Username already registered");
+            throw new ConflictException("El nombre de usuario ya está registrado");
         }
         if (userRepository.existsByDni(data.dni())) {
-            throw new ConflictException("DNI already registered");
+            throw new ConflictException("El DNI ya está registrado");
         }
         if (userRepository.existsByEmail(data.email())) {
-            throw new ConflictException("Email already registered");
+            throw new ConflictException("El correo electrónico ya está registrado");
         }
         User user = new User();
         user.setUsername(data.username());
@@ -147,7 +147,7 @@ public class StudentServiceImpl implements StudentService {
     static void updateUser(User user, PersonUpdate data, UserRepository userRepository) {
         validate(data.name(), data.lastName(), data.email(), data.phone());
         if (!data.email().equals(user.getEmail()) && userRepository.existsByEmail(data.email())) {
-            throw new ConflictException("Email already registered");
+            throw new ConflictException("El correo electrónico ya está registrado");
         }
         user.setName(data.name());
         user.setLastName(data.lastName());
@@ -162,23 +162,23 @@ public class StudentServiceImpl implements StudentService {
     }
 
     private static void validate(String name, String lastName, String email, String phone) {
-        required(name, "name", 80);
-        required(lastName, "lastName", 80);
-        required(email, "email", 120);
+        required(name, "nombre", 80);
+        required(lastName, "apellido", 80);
+        required(email, "correo electrónico", 120);
         if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
-            throw new BusinessRuleException("Invalid email");
+            throw new BusinessRuleException("Correo electrónico inválido");
         }
         if (phone != null && !phone.isBlank() && !phone.matches("\\d{6,15}")) {
-            throw new BusinessRuleException("Phone must have 6 to 15 digits");
+            throw new BusinessRuleException("El teléfono debe tener entre 6 y 15 dígitos");
         }
     }
 
     private static void required(String value, String field, int maxLength) {
         if (value == null || value.isBlank()) {
-            throw new BusinessRuleException(field + " is required");
+            throw new BusinessRuleException("El campo " + field + " es obligatorio");
         }
         if (value.length() > maxLength) {
-            throw new BusinessRuleException(field + " must have at most " + maxLength + " characters");
+            throw new BusinessRuleException("El campo " + field + " debe tener como máximo " + maxLength + " caracteres");
         }
     }
 

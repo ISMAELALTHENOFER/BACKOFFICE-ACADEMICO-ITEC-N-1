@@ -114,7 +114,7 @@ class CommissionServiceImplTest {
 
         assertThatThrownBy(() -> service.create(1L, 1L, 1L))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("The subject is inactive");
+                .hasMessage("La materia está inactiva");
         verify(commissions, never()).save(any());
     }
 
@@ -125,7 +125,7 @@ class CommissionServiceImplTest {
 
         assertThatThrownBy(() -> service.create(1L, 1L, 1L))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("The teacher is inactive");
+                .hasMessage("El profesor está inactivo");
     }
 
     @Test
@@ -136,7 +136,7 @@ class CommissionServiceImplTest {
 
         assertThatThrownBy(() -> service.create(1L, 1L, 1L))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Semester not found");
+                .hasMessage("Cuatrimestre no encontrado");
     }
 
     @Test
@@ -157,7 +157,7 @@ class CommissionServiceImplTest {
 
         assertThatThrownBy(() -> service.assignTeacher(5L, 1L))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("The teacher is inactive");
+                .hasMessage("El profesor está inactivo");
     }
 
     @Test
@@ -167,7 +167,7 @@ class CommissionServiceImplTest {
 
         assertThatThrownBy(() -> service.assignTeacher(5L, 1L))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("The subject is inactive");
+                .hasMessage("La materia está inactiva");
     }
 
     @Test
@@ -202,7 +202,7 @@ class CommissionServiceImplTest {
 
         assertThatThrownBy(() -> service.addSchedule(5L, DayOfWeek.MONDAY, List.of(1L, 2L)))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Time slot not found");
+                .hasMessage("Módulo horario no encontrado");
     }
 
     @Test
@@ -279,6 +279,6 @@ class CommissionServiceImplTest {
 
         assertThatThrownBy(() -> service.schedules(5L))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Commission not found");
+                .hasMessage("Comisión no encontrada");
     }
 }

@@ -19,7 +19,7 @@ public class Authorizer {
     public void requireCommissionTeacher(Commission commission) {
         User user = currentUser.get();
         if (!commission.getTeacher().getUser().getId().equals(user.getId())) {
-            throw new AccessDeniedException("Only the commission's teacher can perform this operation");
+            throw new AccessDeniedException("Solo el profesor de la comisión puede realizar esta operación");
         }
     }
 

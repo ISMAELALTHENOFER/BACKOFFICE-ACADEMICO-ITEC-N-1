@@ -80,7 +80,7 @@ class EnrollmentControllerTest {
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STAFF"))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.meta.method").value("POST"))
-                .andExpect(jsonPath("$.meta.operation").value("Student enrolled"))
+                .andExpect(jsonPath("$.meta.operation").value("Alumno inscripto"))
                 .andExpect(jsonPath("$.data.status").value("IN_PROGRESS"))
                 .andExpect(jsonPath("$.data.studentName").value("Ana Perez"))
                 .andExpect(jsonPath("$.data.subjectName").value("Math II"));
@@ -95,12 +95,12 @@ class EnrollmentControllerTest {
 
     @Test
     void missingPrerequisitesReturn400WithMessage() throws Exception {
-        when(enrollmentService.enroll(100L, 200L)).thenThrow(new BusinessRuleException("Missing prerequisites: MAT1 Math I"));
+        when(enrollmentService.enroll(100L, 200L)).thenThrow(new BusinessRuleException("Correlativas faltantes: MAT1 Math I"));
 
         mvc.perform(post("/enrollments").contentType(MediaType.APPLICATION_JSON).content(BODY)
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0]").value("Missing prerequisites: MAT1 Math I"));
+                .andExpect(jsonPath("$.errors[0]").value("Correlativas faltantes: MAT1 Math I"));
     }
 
     @Test

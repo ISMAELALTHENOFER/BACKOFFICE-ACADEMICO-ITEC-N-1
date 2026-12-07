@@ -77,7 +77,7 @@ class CommissionControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meta.method").value("POST"))
-                .andExpect(jsonPath("$.meta.operation").value("Commission created"))
+                .andExpect(jsonPath("$.meta.operation").value("Comisión creada"))
                 .andExpect(jsonPath("$.data.id").value(9))
                 .andExpect(jsonPath("$.data.teacherName").value("Ada Lovelace"))
                 .andExpect(jsonPath("$.data.attendanceClosed").value(false));
@@ -110,12 +110,12 @@ class CommissionControllerTest {
 
     @Test
     void inactiveTeacherAssignmentReturns400() throws Exception {
-        when(commissionService.assignTeacher(9L, 3L)).thenThrow(new BusinessRuleException("The teacher is inactive"));
+        when(commissionService.assignTeacher(9L, 3L)).thenThrow(new BusinessRuleException("El profesor está inactivo"));
 
         mvc.perform(put("/commissions/9/teacher").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STAFF")))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"teacherId\":3}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0]").value("The teacher is inactive"));
+                .andExpect(jsonPath("$.errors[0]").value("El profesor está inactivo"));
     }
 
     @Test
@@ -132,7 +132,7 @@ class CommissionControllerTest {
         mvc.perform(get("/commissions/9/schedules").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_TEACHER"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meta.method").value("GET"))
-                .andExpect(jsonPath("$.meta.operation").value("Schedules listed"))
+                .andExpect(jsonPath("$.meta.operation").value("Horarios listados"))
                 .andExpect(jsonPath("$.data[0].id").value(11))
                 .andExpect(jsonPath("$.data[0].commissionId").value(9))
                 .andExpect(jsonPath("$.data[0].dayOfWeek").value("TUESDAY"))

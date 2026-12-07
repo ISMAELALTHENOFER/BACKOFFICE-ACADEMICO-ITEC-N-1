@@ -69,20 +69,20 @@ public class AttendanceController {
         List<AttendanceResponse> data = attendanceService
                 .register(request.scheduleId(), request.date(), request.marks()).stream()
                 .map(AttendanceResponse::of).toList();
-        return ApiResponse.ok("POST", "Attendance registered", data);
+        return ApiResponse.ok("POST", "Asistencia registrada", data);
     }
 
     @PutMapping("/attendance/{id}/justification")
     @PreAuthorize("hasAnyRole('TEACHER','STAFF','ADMIN')")
     public ApiResponse<AttendanceResponse> justify(@PathVariable Long id, @RequestBody JustificationRequest request) {
         Attendance a = attendanceService.justify(id, request.reason(), request.certificate());
-        return ApiResponse.ok("PUT", "Absence justified", AttendanceResponse.of(a));
+        return ApiResponse.ok("PUT", "Inasistencia justificada", AttendanceResponse.of(a));
     }
 
     @GetMapping("/enrollments/{id}/attendance")
     @PreAuthorize("hasAnyRole('TEACHER','STAFF','ADMIN')")
     public ApiResponse<HistoryResponse> history(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "Attendance history", HistoryResponse.of(attendanceService.history(id)));
+        return ApiResponse.ok("GET", "Historial de asistencia", HistoryResponse.of(attendanceService.history(id)));
     }
 
     @PostMapping("/commissions/{id}/attendance/close")
@@ -90,7 +90,7 @@ public class AttendanceController {
     public ApiResponse<List<CourseConditionResponse>> close(@PathVariable Long id) {
         List<CourseConditionResponse> data = attendanceService.close(id).stream()
                 .map(CourseConditionResponse::of).toList();
-        return ApiResponse.ok("POST", "Attendance closed", data);
+        return ApiResponse.ok("POST", "Asistencia cerrada", data);
     }
 
     @PostMapping("/commissions/{id}/attendance/reopen")
@@ -98,6 +98,6 @@ public class AttendanceController {
     public ApiResponse<List<CourseConditionResponse>> reopen(@PathVariable Long id, @RequestBody ReopenRequest request) {
         List<CourseConditionResponse> data = attendanceService.reopen(id, request.reason()).stream()
                 .map(CourseConditionResponse::of).toList();
-        return ApiResponse.ok("POST", "Attendance reopened", data);
+        return ApiResponse.ok("POST", "Asistencia reabierta", data);
     }
 }

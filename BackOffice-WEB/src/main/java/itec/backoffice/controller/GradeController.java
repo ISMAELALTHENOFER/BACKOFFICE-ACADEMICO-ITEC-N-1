@@ -56,19 +56,19 @@ public class GradeController {
                 results.add(new GradeResult(request.enrollmentId(), null, request.value(), ex.getMessage()));
             }
         }
-        return ApiResponse.ok("POST", "Grades registered", results);
+        return ApiResponse.ok("POST", "Notas registradas", results);
     }
 
     @GetMapping("/exams/{examId}/grades")
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN', 'STAFF')")
     public ApiResponse<List<GradeView>> list(@PathVariable Long examId) {
-        return ApiResponse.ok("GET", "Grades of the exam",
+        return ApiResponse.ok("GET", "Notas de la evaluación",
                 gradeService.listGrades(examId).stream().map(GradeView::of).toList());
     }
 
     @PutMapping("/grades/{id}")
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<GradeView> modify(@PathVariable Long id, @RequestBody ValueRequest request) {
-        return ApiResponse.ok("PUT", "Grade modified", GradeView.of(gradeService.modifyGrade(id, request.value())));
+        return ApiResponse.ok("PUT", "Nota modificada", GradeView.of(gradeService.modifyGrade(id, request.value())));
     }
 }

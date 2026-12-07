@@ -98,17 +98,17 @@ class UserControllerTest {
     @Test
     void duplicateReturns409() throws Exception {
         when(userService.create(eq("jdoe"), eq("secret1"), any()))
-                .thenThrow(new ConflictException("A user with that data already exists"));
+                .thenThrow(new ConflictException("Ya existe un usuario con esos datos"));
 
         mvc.perform(post("/users").contentType(MediaType.APPLICATION_JSON).content(CREATE_BODY)
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.errors[0]").value("A user with that data already exists"));
+                .andExpect(jsonPath("$.errors[0]").value("Ya existe un usuario con esos datos"));
     }
 
     @Test
     void changeStatusOfUnknownUserReturns404() throws Exception {
-        when(userService.changeStatus(7L, false)).thenThrow(new NotFoundException("User not found"));
+        when(userService.changeStatus(7L, false)).thenThrow(new NotFoundException("Usuario no encontrado"));
 
         mvc.perform(patch("/users/7/status").contentType(MediaType.APPLICATION_JSON).content("{\"active\":false}")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))

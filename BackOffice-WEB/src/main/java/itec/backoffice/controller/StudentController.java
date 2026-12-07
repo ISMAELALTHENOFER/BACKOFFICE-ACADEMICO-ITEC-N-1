@@ -63,20 +63,20 @@ public class StudentController {
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<List<StudentResponse>> list() {
-        return ApiResponse.ok("GET", "List students",
+        return ApiResponse.ok("GET", "Listado de alumnos",
                 studentService.list().stream().map(StudentResponse::of).toList());
     }
 
     @GetMapping(params = "dni")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<StudentResponse> getByDni(@RequestParam String dni) {
-        return ApiResponse.ok("GET", "Get student by DNI", StudentResponse.of(studentService.getByDni(dni)));
+        return ApiResponse.ok("GET", "Alumno obtenido por DNI", StudentResponse.of(studentService.getByDni(dni)));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<StudentResponse> get(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "Get student", StudentResponse.of(studentService.get(id)));
+        return ApiResponse.ok("GET", "Alumno obtenido", StudentResponse.of(studentService.get(id)));
     }
 
     @PostMapping
@@ -84,34 +84,34 @@ public class StudentController {
     public ApiResponse<StudentResponse> create(@RequestBody CreateStudentRequest r) {
         Student student = studentService.create(new PersonData(r.username(), r.password(), r.name(),
                 r.lastName(), r.dni(), r.email(), r.phone()));
-        return ApiResponse.ok("POST", "Student created", StudentResponse.of(student));
+        return ApiResponse.ok("POST", "Alumno creado", StudentResponse.of(student));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<StudentResponse> modify(@PathVariable Long id, @RequestBody UpdateStudentRequest r) {
         Student student = studentService.modify(id, new PersonUpdate(r.name(), r.lastName(), r.email(), r.phone()));
-        return ApiResponse.ok("PUT", "Student updated", StudentResponse.of(student));
+        return ApiResponse.ok("PUT", "Alumno actualizado", StudentResponse.of(student));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<StudentResponse> drop(@PathVariable Long id) {
-        return ApiResponse.ok("DELETE", "Student dropped", StudentResponse.of(studentService.drop(id)));
+        return ApiResponse.ok("DELETE", "Alumno dado de baja", StudentResponse.of(studentService.drop(id)));
     }
 
     @PostMapping("/{id}/careers")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<StudentCareerResponse> enrollInCareer(@PathVariable Long id,
                                                              @RequestBody EnrollInCareerRequest r) {
-        return ApiResponse.ok("POST", "Student enrolled in career",
+        return ApiResponse.ok("POST", "Alumno inscripto en la carrera",
                 StudentCareerResponse.of(studentService.enrollInCareer(id, r.studyPlanId(), r.enrollmentYear())));
     }
 
     @GetMapping("/{id}/careers")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<List<StudentCareerResponse>> careers(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "List student careers",
+        return ApiResponse.ok("GET", "Listado de carreras del alumno",
                 studentService.careers(id).stream().map(StudentCareerResponse::of).toList());
     }
 }
