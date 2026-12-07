@@ -72,6 +72,16 @@ class TeacherServiceImplTest {
     }
 
     @Test
+    void modifyAcceptsPhoneWithSpacesAndDashes() {
+        Teacher teacher = teacher();
+        when(teachers.findById(2L)).thenReturn(Optional.of(teacher));
+
+        service.modify(2L, new PersonUpdate("Ada", "King", "ada@mail.com", "11-3328 7891"));
+
+        assertThat(teacher.getUser().getPhone()).isEqualTo("11-3328 7891");
+    }
+
+    @Test
     void modifyUpdatesPersonalData() {
         Teacher teacher = teacher();
         when(teachers.findById(2L)).thenReturn(Optional.of(teacher));

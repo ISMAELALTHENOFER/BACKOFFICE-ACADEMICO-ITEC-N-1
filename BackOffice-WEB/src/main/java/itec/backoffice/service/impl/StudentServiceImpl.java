@@ -168,7 +168,7 @@ public class StudentServiceImpl implements StudentService {
         if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
             throw new BusinessRuleException("Correo electrónico inválido");
         }
-        if (phone != null && !phone.isBlank() && !phone.matches("\\d{6,15}")) {
+        if (phone != null && !phone.isBlank() && !phone.replaceAll("[\\s-]", "").matches("\\d{6,15}")) {
             throw new BusinessRuleException("El teléfono debe tener entre 6 y 15 dígitos");
         }
     }

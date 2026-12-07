@@ -136,7 +136,7 @@ public class UserServiceImpl implements UserService {
         if (data.email() == null || !EMAIL.matcher(data.email()).matches()) {
             throw new BusinessRuleException("El formato del correo electrónico es inválido");
         }
-        if (!isBlank(data.phone()) && !PHONE.matcher(data.phone()).matches()) {
+        if (!isBlank(data.phone()) && !PHONE.matcher(data.phone().replaceAll("[\\s-]", "")).matches()) {
             throw new BusinessRuleException("El teléfono debe tener entre 6 y 15 dígitos");
         }
         if (data.roles() == null || data.roles().isEmpty()) {
