@@ -49,6 +49,21 @@ Log in at http://localhost:3000 with `ADMIN_USERNAME` / `ADMIN_PASSWORD` from `.
 Note: the backend uses `ddl-auto=create`, so tables are recreated on every backend start,
 including every hot-reload restart in development.
 
+## Seed data
+
+Every start also loads `BackOffice-WEB/src/main/resources/data.sql`: two careers, the 2025-1 to 2026-2
+semesters with commissions, enrollments, attendance, grades, final records and audit log.
+Set `SEED_DATA=never` to start with empty tables. All seed users log in with the password `Itec2026`:
+
+| User       | Roles           | Use it to try                                  |
+|------------|-----------------|------------------------------------------------|
+| `gbenitez` | STAFF           | students, enrollments, reopenings, reports     |
+| `aquiroga` | TEACHER + STAFF | her commissions, attendance, grades, finals    |
+| `brojas`   | STUDENT         | "My academic status"                           |
+
+The rest are listed in `users` (`SELECT username FROM users`). To change the data, edit and run
+`python scripts/generate_data_sql.py` from `BackOffice-WEB`; do not edit `data.sql` by hand.
+
 MySQL stores `DB_USER` / `DB_PASSWORD` on the first start of the volume: if you change them,
 recreate it with `docker compose down -v`.
 
