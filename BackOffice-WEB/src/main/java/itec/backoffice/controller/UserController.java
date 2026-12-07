@@ -54,13 +54,13 @@ public class UserController {
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<List<UserResponse>> list(@RequestParam(required = false) Role role) {
-        return ApiResponse.ok("GET", "Users listed", userService.list(role).stream().map(UserResponse::from).toList());
+        return ApiResponse.ok("GET", "Usuarios listados", userService.list(role).stream().map(UserResponse::from).toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<UserResponse> get(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "User retrieved", UserResponse.from(userService.get(id)));
+        return ApiResponse.ok("GET", "Usuario obtenido", UserResponse.from(userService.get(id)));
     }
 
     @PostMapping
@@ -68,26 +68,26 @@ public class UserController {
     public ApiResponse<UserResponse> create(@RequestBody CreateUserRequest r) {
         User user = userService.create(r.username(), r.password(),
                 new UserData(r.name(), r.lastName(), r.dni(), r.email(), r.phone(), r.roles()));
-        return ApiResponse.ok("POST", "User created", UserResponse.from(user));
+        return ApiResponse.ok("POST", "Usuario creado", UserResponse.from(user));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<UserResponse> modify(@PathVariable Long id, @RequestBody ModifyUserRequest r) {
         User user = userService.modify(id, new UserData(r.name(), r.lastName(), r.dni(), r.email(), r.phone(), r.roles()));
-        return ApiResponse.ok("PUT", "User modified", UserResponse.from(user));
+        return ApiResponse.ok("PUT", "Usuario modificado", UserResponse.from(user));
     }
 
     @PatchMapping("/{id}/status")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<UserResponse> changeStatus(@PathVariable Long id, @RequestBody StatusRequest r) {
-        return ApiResponse.ok("PATCH", r.active() ? "User activated" : "User deactivated",
+        return ApiResponse.ok("PATCH", r.active() ? "Usuario activado" : "Usuario desactivado",
                 UserResponse.from(userService.changeStatus(id, r.active())));
     }
 
     @PatchMapping("/{id}/password")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<UserResponse> resetPassword(@PathVariable Long id, @RequestBody PasswordRequest r) {
-        return ApiResponse.ok("PATCH", "Password reset", UserResponse.from(userService.resetPassword(id, r.password())));
+        return ApiResponse.ok("PATCH", "Contraseña restablecida", UserResponse.from(userService.resetPassword(id, r.password())));
     }
 }

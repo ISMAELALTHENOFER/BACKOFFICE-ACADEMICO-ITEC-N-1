@@ -51,7 +51,7 @@ public class EnrollmentController {
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<EnrollmentResponse> enroll(@RequestBody EnrollmentRequest request) {
         Enrollment e = enrollmentService.enroll(request.studentCareerId(), request.commissionId());
-        return ApiResponse.ok("POST", "Student enrolled", EnrollmentResponse.of(e));
+        return ApiResponse.ok("POST", "Alumno inscripto", EnrollmentResponse.of(e));
     }
 
     @GetMapping
@@ -60,12 +60,12 @@ public class EnrollmentController {
                                                       @RequestParam(required = false) Long studentId) {
         List<EnrollmentResponse> data = enrollmentService.list(commissionId, studentId).stream()
                 .map(EnrollmentResponse::of).toList();
-        return ApiResponse.ok("GET", "Enrollments listed", data);
+        return ApiResponse.ok("GET", "Inscripciones listadas", data);
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('ADMIN','STAFF')")
     public ApiResponse<EnrollmentResponse> get(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "Enrollment found", EnrollmentResponse.of(enrollmentService.get(id)));
+        return ApiResponse.ok("GET", "Inscripción encontrada", EnrollmentResponse.of(enrollmentService.get(id)));
     }
 }

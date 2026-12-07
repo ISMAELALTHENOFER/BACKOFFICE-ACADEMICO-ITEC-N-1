@@ -59,7 +59,7 @@ class TeacherServiceImplTest {
         when(users.existsByDni("1234567")).thenReturn(true);
 
         assertThatThrownBy(() -> service.create(VALID))
-                .isInstanceOf(ConflictException.class).hasMessage("DNI already registered");
+                .isInstanceOf(ConflictException.class).hasMessage("El DNI ya está registrado");
         verify(teachers, never()).save(any());
     }
 
@@ -68,7 +68,7 @@ class TeacherServiceImplTest {
         PersonData data = new PersonData("prof", "secret", "Ada", "Lovelace", "1234567", "ada@", null);
 
         assertThatThrownBy(() -> service.create(data))
-                .isInstanceOf(BusinessRuleException.class).hasMessage("Invalid email");
+                .isInstanceOf(BusinessRuleException.class).hasMessage("Correo electrónico inválido");
     }
 
     @Test
@@ -89,7 +89,7 @@ class TeacherServiceImplTest {
         when(teachers.findById(2L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.modify(2L, new PersonUpdate("Ada", "King", "ada@mail.com", null)))
-                .isInstanceOf(NotFoundException.class).hasMessage("Teacher not found");
+                .isInstanceOf(NotFoundException.class).hasMessage("Profesor no encontrado");
     }
 
     @Test

@@ -66,20 +66,20 @@ public class AcademicOfferController {
     @GetMapping("/careers")
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<CareerResponse>> listCareers() {
-        return ApiResponse.ok("GET", "Careers listed",
+        return ApiResponse.ok("GET", "Carreras listadas",
                 academicOfferService.listCareers().stream().map(CareerResponse::of).toList());
     }
 
     @PostMapping("/careers")
     @PreAuthorize(MUTATE)
     public ApiResponse<CareerResponse> createCareer(@RequestBody CareerRequest r) {
-        return ApiResponse.ok("POST", "Career created", CareerResponse.of(academicOfferService.createCareer(r.name())));
+        return ApiResponse.ok("POST", "Carrera creada", CareerResponse.of(academicOfferService.createCareer(r.name())));
     }
 
     @GetMapping("/study-plans")
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<StudyPlanResponse>> listStudyPlans(@RequestParam(required = false) Long careerId) {
-        return ApiResponse.ok("GET", "Study plans listed",
+        return ApiResponse.ok("GET", "Planes de estudio listados",
                 academicOfferService.listStudyPlans(careerId).stream().map(StudyPlanResponse::of).toList());
     }
 
@@ -87,13 +87,13 @@ public class AcademicOfferController {
     @PreAuthorize(MUTATE)
     public ApiResponse<StudyPlanResponse> createStudyPlan(@RequestBody StudyPlanRequest r) {
         StudyPlan plan = academicOfferService.createStudyPlan(r.careerId(), r.name(), r.startDate(), r.endDate());
-        return ApiResponse.ok("POST", "Study plan created", StudyPlanResponse.of(plan));
+        return ApiResponse.ok("POST", "Plan de estudios creado", StudyPlanResponse.of(plan));
     }
 
     @GetMapping("/semesters")
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<SemesterResponse>> listSemesters() {
-        return ApiResponse.ok("GET", "Semesters listed",
+        return ApiResponse.ok("GET", "Cuatrimestres listados",
                 academicOfferService.listSemesters().stream().map(SemesterResponse::of).toList());
     }
 
@@ -101,13 +101,13 @@ public class AcademicOfferController {
     @PreAuthorize(MUTATE)
     public ApiResponse<SemesterResponse> createSemester(@RequestBody SemesterRequest r) {
         Semester semester = academicOfferService.createSemester(r.year(), r.number(), r.startDate(), r.endDate());
-        return ApiResponse.ok("POST", "Semester created", SemesterResponse.of(semester));
+        return ApiResponse.ok("POST", "Cuatrimestre creado", SemesterResponse.of(semester));
     }
 
     @GetMapping("/time-slots")
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<TimeSlotResponse>> listTimeSlots() {
-        return ApiResponse.ok("GET", "Time slots listed",
+        return ApiResponse.ok("GET", "Módulos horarios listados",
                 academicOfferService.listTimeSlots().stream().map(TimeSlotResponse::of).toList());
     }
 
@@ -115,6 +115,6 @@ public class AcademicOfferController {
     @PreAuthorize(MUTATE)
     public ApiResponse<TimeSlotResponse> createTimeSlot(@RequestBody TimeSlotRequest r) {
         TimeSlot slot = academicOfferService.createTimeSlot(r.number(), r.startTime(), r.endTime());
-        return ApiResponse.ok("POST", "Time slot created", TimeSlotResponse.of(slot));
+        return ApiResponse.ok("POST", "Módulo horario creado", TimeSlotResponse.of(slot));
     }
 }

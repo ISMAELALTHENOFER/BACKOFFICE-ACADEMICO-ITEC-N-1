@@ -74,7 +74,7 @@ class StudentServiceImplTest {
         when(users.existsByDni("12345678")).thenReturn(true);
 
         assertThatThrownBy(() -> service.create(VALID))
-                .isInstanceOf(ConflictException.class).hasMessage("DNI already registered");
+                .isInstanceOf(ConflictException.class).hasMessage("El DNI ya está registrado");
         verify(students, never()).save(any());
     }
 
@@ -83,7 +83,7 @@ class StudentServiceImplTest {
         PersonData data = new PersonData("jdoe", "secret", "John", "Doe", "12345678", "not-an-email", null);
 
         assertThatThrownBy(() -> service.create(data))
-                .isInstanceOf(BusinessRuleException.class).hasMessage("Invalid email");
+                .isInstanceOf(BusinessRuleException.class).hasMessage("Correo electrónico inválido");
     }
 
     @Test
@@ -91,7 +91,7 @@ class StudentServiceImplTest {
         PersonData data = new PersonData("jdoe", "secret", " ", "Doe", "12345678", "jdoe@mail.com", null);
 
         assertThatThrownBy(() -> service.create(data))
-                .isInstanceOf(BusinessRuleException.class).hasMessage("name is required");
+                .isInstanceOf(BusinessRuleException.class).hasMessage("El campo nombre es obligatorio");
     }
 
     @Test
@@ -99,8 +99,8 @@ class StudentServiceImplTest {
         PersonData badDni = new PersonData("jdoe", "secret", "John", "Doe", "12ab", "jdoe@mail.com", null);
         PersonData badPhone = new PersonData("jdoe", "secret", "John", "Doe", "12345678", "jdoe@mail.com", "12");
 
-        assertThatThrownBy(() -> service.create(badDni)).hasMessage("DNI must have 7 or 8 digits");
-        assertThatThrownBy(() -> service.create(badPhone)).hasMessage("Phone must have 6 to 15 digits");
+        assertThatThrownBy(() -> service.create(badDni)).hasMessage("El DNI debe tener 7 u 8 dígitos");
+        assertThatThrownBy(() -> service.create(badPhone)).hasMessage("El teléfono debe tener entre 6 y 15 dígitos");
     }
 
     @Test
@@ -108,7 +108,7 @@ class StudentServiceImplTest {
         when(students.findByUserDni("99999999")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getByDni("99999999"))
-                .isInstanceOf(NotFoundException.class).hasMessage("Student not found");
+                .isInstanceOf(NotFoundException.class).hasMessage("Alumno no encontrado");
     }
 
     @Test
@@ -131,7 +131,7 @@ class StudentServiceImplTest {
         when(users.existsByEmail("taken@mail.com")).thenReturn(true);
 
         assertThatThrownBy(() -> service.modify(1L, new PersonUpdate("Jane", "Roe", "taken@mail.com", null)))
-                .isInstanceOf(ConflictException.class).hasMessage("Email already registered");
+                .isInstanceOf(ConflictException.class).hasMessage("El correo electrónico ya está registrado");
     }
 
     @Test
@@ -174,7 +174,7 @@ class StudentServiceImplTest {
         when(students.findById(1L)).thenReturn(Optional.of(student(PersonStatus.INACTIVE)));
 
         assertThatThrownBy(() -> service.enrollInCareer(1L, 5L, 2026))
-                .isInstanceOf(BusinessRuleException.class).hasMessage("Inactive students cannot be enrolled");
+                .isInstanceOf(BusinessRuleException.class).hasMessage("No se puede inscribir a alumnos inactivos");
         verify(studentCareers, never()).save(any());
     }
 
@@ -186,7 +186,7 @@ class StudentServiceImplTest {
 
         assertThatThrownBy(() -> service.enrollInCareer(1L, 5L, 2026))
                 .isInstanceOf(ConflictException.class)
-                .hasMessage("The student is already enrolled in that career");
+                .hasMessage("El alumno ya está inscripto en esa carrera");
     }
 
     static Student student(PersonStatus status) {

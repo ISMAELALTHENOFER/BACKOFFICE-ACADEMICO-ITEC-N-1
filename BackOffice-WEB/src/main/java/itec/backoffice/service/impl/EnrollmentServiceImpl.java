@@ -49,28 +49,28 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public Enrollment enroll(Long studentCareerId, Long commissionId) {
         StudentCareer studentCareer = studentCareerRepository.findById(studentCareerId)
-                .orElseThrow(() -> new NotFoundException("Student career not found"));
+                .orElseThrow(() -> new NotFoundException("Carrera del alumno no encontrada"));
         Commission commission = commissionRepository.findById(commissionId)
-                .orElseThrow(() -> new NotFoundException("Commission not found"));
+                .orElseThrow(() -> new NotFoundException("Comisión no encontrada"));
         Subject subject = commission.getSubject();
         Long studentId = studentCareer.getStudent().getId();
 
         if (studentCareer.getStudent().getStatus() != PersonStatus.ACTIVE) {
-            throw new BusinessRuleException("Inactive student cannot be enrolled");
+            throw new BusinessRuleException("No se puede inscribir a un alumno inactivo");
         }
         if (subject.getStatus() != SubjectStatus.ACTIVE) {
-            throw new BusinessRuleException("Inactive subject does not accept enrollments");
+            throw new BusinessRuleException("La materia inactiva no admite inscripciones");
         }
         if (!subject.getStudyPlan().getId().equals(studentCareer.getStudyPlan().getId())) {
-            throw new BusinessRuleException("The subject does not belong to the student's study plan");
+            throw new BusinessRuleException("La materia no pertenece al plan de estudios del alumno");
         }
         if (enrollmentRepository.existsByStudentCareerStudentIdAndCommissionSubjectIdAndStatusIn(
                 studentId, subject.getId(), BLOCKING)) {
-            throw new ConflictException("The student already has an active or approved enrollment in this subject");
+            throw new ConflictException("El alumno ya tiene una inscripción activa o aprobada en esta materia");
         }
         List<Subject> missing = prerequisiteValidator.missing(studentId, subject.getId());
         if (!missing.isEmpty()) {
-            throw new BusinessRuleException("Missing prerequisites: " + missing.stream()
+            throw new BusinessRuleException("Correlativas faltantes: " + missing.stream()
                     .map(s -> s.getCode() + " " + s.getName()).collect(Collectors.joining(", ")));
         }
 
@@ -86,7 +86,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional(readOnly = true)
     public List<Enrollment> list(Long commissionId, Long studentId) {
         if ((commissionId == null) == (studentId == null)) {
-            throw new BusinessRuleException("Filter by commissionId or studentId");
+            throw new BusinessRuleException("Filtre por comisión (commissionId) o por alumno (studentId)");
         }
         return commissionId != null
                 ? enrollmentRepository.findByCommissionId(commissionId)
@@ -96,6 +96,6 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Override
     @Transactional(readOnly = true)
     public Enrollment get(Long id) {
-        return enrollmentRepository.findById(id).orElseThrow(() -> new NotFoundException("Enrollment not found"));
+        return enrollmentRepository.findById(id).orElseThrow(() -> new NotFoundException("Inscripción no encontrada"));
     }
 }

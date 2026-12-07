@@ -223,7 +223,7 @@ class AttendanceServiceImplTest {
 
     @Test
     void closeWithoutRecordsIsRejected() {
-        assertThatThrownBy(() -> service.close(1L)).isInstanceOf(BusinessRuleException.class).hasMessage("No records");
+        assertThatThrownBy(() -> service.close(1L)).isInstanceOf(BusinessRuleException.class).hasMessage("Sin registros");
     }
 
     @Test

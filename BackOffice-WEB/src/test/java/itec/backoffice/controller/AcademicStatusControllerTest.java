@@ -41,7 +41,7 @@ class AcademicStatusControllerTest {
         mvc.perform(get("/me/academic-status").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STUDENT"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meta.method").value("GET"))
-                .andExpect(jsonPath("$.data.message").value("No enrollments registered"));
+                .andExpect(jsonPath("$.data.message").value("No hay inscripciones registradas"));
     }
 
     @Test

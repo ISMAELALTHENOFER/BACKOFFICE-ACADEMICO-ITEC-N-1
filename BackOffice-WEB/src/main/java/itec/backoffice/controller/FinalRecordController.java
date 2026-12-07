@@ -47,33 +47,33 @@ public class FinalRecordController {
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<FinalRecordView> create(@RequestBody FinalRecordRequest request) {
         FinalRecord record = finalRecordService.create(request.commissionId(), request.date(), request.description());
-        return ApiResponse.ok("POST", "Final record created", FinalRecordView.of(record));
+        return ApiResponse.ok("POST", "Acta de final creada", FinalRecordView.of(record));
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN', 'STAFF')")
     public ApiResponse<List<FinalRecordView>> list(@RequestParam Long commissionId) {
-        return ApiResponse.ok("GET", "Final records of the commission",
+        return ApiResponse.ok("GET", "Actas de final de la comisión",
                 finalRecordService.list(commissionId).stream().map(FinalRecordView::of).toList());
     }
 
     @PostMapping("/{id}/grades")
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<GradeView> registerGrade(@PathVariable Long id, @RequestBody GradeRequest request) {
-        return ApiResponse.ok("POST", "Final grade registered",
+        return ApiResponse.ok("POST", "Nota final registrada",
                 GradeView.of(finalRecordService.registerFinalGrade(id, request.enrollmentId(), request.value())));
     }
 
     @PostMapping("/{id}/close")
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<FinalRecordView> close(@PathVariable Long id) {
-        return ApiResponse.ok("POST", "Final record closed", FinalRecordView.of(finalRecordService.close(id)));
+        return ApiResponse.ok("POST", "Acta de final cerrada", FinalRecordView.of(finalRecordService.close(id)));
     }
 
     @PostMapping("/{id}/reopen")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ApiResponse<FinalRecordView> reopen(@PathVariable Long id, @RequestBody ReopenRequest request) {
-        return ApiResponse.ok("POST", "Final record reopened",
+        return ApiResponse.ok("POST", "Acta de final reabierta",
                 FinalRecordView.of(finalRecordService.reopen(id, request.reason())));
     }
 }

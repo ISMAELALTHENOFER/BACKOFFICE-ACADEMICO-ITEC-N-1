@@ -78,7 +78,7 @@ class AuthServiceImplTest {
         when(repository.findByUsername("jdoe")).thenReturn(Optional.of(user(true, Role.ADMIN)));
 
         assertThatThrownBy(() -> service.login("jdoe", "bad"))
-                .isInstanceOf(InvalidCredentialsException.class).hasMessage("Wrong username or password");
+                .isInstanceOf(InvalidCredentialsException.class).hasMessage("Usuario o contraseña incorrectos");
     }
 
     @Test
@@ -86,7 +86,7 @@ class AuthServiceImplTest {
         when(repository.findByUsername("ghost")).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.login("ghost", "secret"))
-                .isInstanceOf(InvalidCredentialsException.class).hasMessage("Wrong username or password");
+                .isInstanceOf(InvalidCredentialsException.class).hasMessage("Usuario o contraseña incorrectos");
     }
 
     @Test
@@ -99,7 +99,7 @@ class AuthServiceImplTest {
         when(repository.findByUsername("jdoe")).thenReturn(Optional.of(user(false, Role.ADMIN)));
 
         assertThatThrownBy(() -> service.login("jdoe", "secret"))
-                .isInstanceOf(AccessDeniedException.class).hasMessage("Inactive user or no permissions");
+                .isInstanceOf(AccessDeniedException.class).hasMessage("Usuario inactivo o sin permisos");
     }
 
     @Test

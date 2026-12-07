@@ -29,7 +29,7 @@ public class UserServiceImpl implements UserService {
     private static final Pattern DNI = Pattern.compile("\\d{7,8}");
     private static final Pattern PHONE = Pattern.compile("\\d{6,15}");
     private static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
-    private static final String DUPLICATE = "A user with that data already exists";
+    private static final String DUPLICATE = "Ya existe un usuario con esos datos";
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
@@ -56,7 +56,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User get(Long id) {
-        return userRepository.findById(id).orElseThrow(() -> new NotFoundException("User not found"));
+        return userRepository.findById(id).orElseThrow(() -> new NotFoundException("Usuario no encontrado"));
     }
 
     @Override
@@ -64,7 +64,7 @@ public class UserServiceImpl implements UserService {
     public User create(String username, String password, UserData data) {
         requireAdminFor(data.roles());
         if (isBlank(username)) {
-            throw new BusinessRuleException("Username is required");
+            throw new BusinessRuleException("El nombre de usuario es obligatorio");
         }
         requirePassword(password);
         validate(data);
@@ -121,32 +121,32 @@ public class UserServiceImpl implements UserService {
     private void requireAdminFor(Collection<Role> roles) {
         boolean privileged = roles != null && (roles.contains(Role.ADMIN) || roles.contains(Role.STAFF));
         if (privileged && !currentUser.get().getRoles().contains(Role.ADMIN)) {
-            throw new AccessDeniedException("Operation not allowed");
+            throw new AccessDeniedException("Operación no permitida");
         }
     }
 
     // RN-04
     private static void validate(UserData data) {
         if (isBlank(data.name()) || isBlank(data.lastName())) {
-            throw new BusinessRuleException("Name and last name are required");
+            throw new BusinessRuleException("El nombre y el apellido son obligatorios");
         }
         if (data.dni() == null || !DNI.matcher(data.dni()).matches()) {
-            throw new BusinessRuleException("DNI must have 7 or 8 digits");
+            throw new BusinessRuleException("El DNI debe tener 7 u 8 dígitos");
         }
         if (data.email() == null || !EMAIL.matcher(data.email()).matches()) {
-            throw new BusinessRuleException("Invalid email format");
+            throw new BusinessRuleException("El formato del correo electrónico es inválido");
         }
         if (!isBlank(data.phone()) && !PHONE.matcher(data.phone()).matches()) {
-            throw new BusinessRuleException("Phone must have 6 to 15 digits");
+            throw new BusinessRuleException("El teléfono debe tener entre 6 y 15 dígitos");
         }
         if (data.roles() == null || data.roles().isEmpty()) {
-            throw new BusinessRuleException("At least one role is required");
+            throw new BusinessRuleException("Debe asignar al menos un rol");
         }
     }
 
     private static void requirePassword(String password) {
         if (isBlank(password)) {
-            throw new BusinessRuleException("Password is required");
+            throw new BusinessRuleException("La contraseña es obligatoria");
         }
     }
 

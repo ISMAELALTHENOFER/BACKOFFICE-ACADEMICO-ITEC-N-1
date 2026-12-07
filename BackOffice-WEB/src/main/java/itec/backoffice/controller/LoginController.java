@@ -28,6 +28,6 @@ public class LoginController {
     @PostMapping("/login")
     public ApiResponse<List<LoginResponse>> login(@RequestBody LoginRequest request) {
         String token = authService.login(request.username(), request.password());
-        return ApiResponse.ok("POST", "Login successful", List.of(new LoginResponse(token)));
+        return ApiResponse.ok("POST", "Inicio de sesión exitoso", List.of(new LoginResponse(token)));
     }
 }

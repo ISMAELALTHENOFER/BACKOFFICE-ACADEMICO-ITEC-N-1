@@ -93,16 +93,16 @@ class StudentControllerTest {
 
     @Test
     void unknownStudentReturns404() throws Exception {
-        when(service.get(9L)).thenThrow(new NotFoundException("Student not found"));
+        when(service.get(9L)).thenThrow(new NotFoundException("Alumno no encontrado"));
 
         mvc.perform(get("/students/9").with(as("STAFF")))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.errors[0]").value("Student not found"));
+                .andExpect(jsonPath("$.errors[0]").value("Alumno no encontrado"));
     }
 
     @Test
     void duplicateDniReturns409() throws Exception {
-        when(service.create(any())).thenThrow(new ConflictException("DNI already registered"));
+        when(service.create(any())).thenThrow(new ConflictException("El DNI ya está registrado"));
 
         mvc.perform(post("/students").with(as("STAFF")).contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict());
@@ -134,7 +134,7 @@ class StudentControllerTest {
     @Test
     void inactiveStudentEnrollmentReturns400() throws Exception {
         when(service.enrollInCareer(1L, 5L, 2026))
-                .thenThrow(new BusinessRuleException("Inactive students cannot be enrolled"));
+                .thenThrow(new BusinessRuleException("No se puede inscribir a alumnos inactivos"));
 
         mvc.perform(post("/students/1/careers").with(as("STAFF")).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"studyPlanId\":5,\"enrollmentYear\":2026}"))
@@ -178,7 +178,7 @@ class StudentControllerTest {
     void malformedPathVariableReturnsEnvelopeWithoutStackTrace() throws Exception {
         mvc.perform(get("/students/abc").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STAFF"))))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0]").value("Invalid value for parameter 'id'"))
+                .andExpect(jsonPath("$.errors[0]").value("Valor inválido para el parámetro 'id'"))
                 .andExpect(jsonPath("$.trace").doesNotExist());
     }
 }

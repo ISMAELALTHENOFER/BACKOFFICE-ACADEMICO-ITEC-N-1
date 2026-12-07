@@ -86,17 +86,17 @@ class AttendanceControllerTest {
     @Test
     void registerOnClosedAttendanceReturns409() throws Exception {
         when(attendanceService.register(5L, MONDAY, List.of(new Mark(7L, AttendanceStatus.PRESENT))))
-                .thenThrow(new ConflictException("Attendance is closed for this commission"));
+                .thenThrow(new ConflictException("La asistencia de esta comisión está cerrada"));
 
         mvc.perform(post("/attendance").contentType(MediaType.APPLICATION_JSON).content(REGISTER)
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_TEACHER"))))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.errors[0]").value("Attendance is closed for this commission"));
+                .andExpect(jsonPath("$.errors[0]").value("La asistencia de esta comisión está cerrada"));
     }
 
     @Test
     void justifyWithoutReasonReturns400() throws Exception {
-        when(attendanceService.justify(1L, "", null)).thenThrow(new BusinessRuleException("A reason is required"));
+        when(attendanceService.justify(1L, "", null)).thenThrow(new BusinessRuleException("Debe indicar un motivo"));
 
         mvc.perform(put("/attendance/1/justification").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"reason\":\"\"}")
@@ -135,7 +135,7 @@ class AttendanceControllerTest {
                         .content("{\"reason\":\"mistake\"}")
                         .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STAFF"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.meta.operation").value("Attendance reopened"));
+                .andExpect(jsonPath("$.meta.operation").value("Asistencia reabierta"));
     }
 
     @Test

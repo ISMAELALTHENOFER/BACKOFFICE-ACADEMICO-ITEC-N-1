@@ -62,7 +62,7 @@ class GradeControllerTest {
     void bulkLoadReportsSavedGradesAndRejections() throws Exception {
         when(gradeService.registerGrade(10L, 100L, new BigDecimal("7.5"))).thenReturn(grade(1L, "7.5"));
         when(gradeService.registerGrade(eq(10L), eq(101L), any()))
-                .thenThrow(new ConflictException("The student already has a grade for this exam"));
+                .thenThrow(new ConflictException("El alumno ya tiene una nota para esta evaluación"));
 
         mvc.perform(post("/exams/10/grades").with(jwt().authorities(TEACHER))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -71,7 +71,7 @@ class GradeControllerTest {
                 .andExpect(jsonPath("$.meta.method").value("POST"))
                 .andExpect(jsonPath("$.data[0].gradeId").value(1))
                 .andExpect(jsonPath("$.data[0].error").doesNotExist())
-                .andExpect(jsonPath("$.data[1].error").value("The student already has a grade for this exam"));
+                .andExpect(jsonPath("$.data[1].error").value("El alumno ya tiene una nota para esta evaluación"));
     }
 
     @Test
@@ -83,7 +83,7 @@ class GradeControllerTest {
 
     @Test
     void modifyInClosedRecordReturns409() throws Exception {
-        when(gradeService.modifyGrade(eq(1L), any())).thenThrow(new ConflictException("The final record is closed"));
+        when(gradeService.modifyGrade(eq(1L), any())).thenThrow(new ConflictException("El acta de final está cerrada"));
 
         mvc.perform(put("/grades/1").with(jwt().authorities(TEACHER))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"value\":6}"))

@@ -4,6 +4,7 @@ import itec.backoffice.model.AssessmentType;
 import itec.backoffice.model.Attendance;
 import itec.backoffice.model.AttendanceStatus;
 import itec.backoffice.model.Commission;
+import itec.backoffice.model.CourseStatus;
 import itec.backoffice.model.Enrollment;
 import itec.backoffice.model.Grade;
 import itec.backoffice.model.Role;
@@ -81,7 +82,7 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public PerformanceReport performanceReport(Long studentId) {
-        studentRepository.findById(studentId).orElseThrow(() -> new NotFoundException("Student not found"));
+        studentRepository.findById(studentId).orElseThrow(() -> new NotFoundException("Alumno no encontrado"));
         User user = currentUser.get();
         boolean anyGrade = false;
         List<CourseResult> courses = new ArrayList<>();
@@ -125,10 +126,10 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public String exportRecordBookCsv(Long commissionId) {
-        StringBuilder csv = new StringBuilder("Student,Midterms,Makeups,Final,Condition\n");
+        StringBuilder csv = new StringBuilder("Alumno,Parciales,Recuperatorios,Final,Condición\n");
         for (CourseResult r : recordBook(commissionId)) {
             csv.append(String.join(",", csvField(r.student()), csvField(join(r.midterms())), csvField(join(r.makeups())),
-                    r.finalGrade() == null ? "" : r.finalGrade().toPlainString(), String.valueOf(r.status()))).append('\n');
+                    r.finalGrade() == null ? "" : r.finalGrade().toPlainString(), conditionLabel(r.status()))).append('\n');
         }
         return csv.toString();
     }
@@ -136,7 +137,7 @@ public class ReportServiceImpl implements ReportService {
     @Override
     public AcademicStatus myAcademicStatus() {
         Student student = studentRepository.findByUserUsername(currentUser.get().getUsername())
-                .orElseThrow(() -> new NotFoundException("Student not found"));
+                .orElseThrow(() -> new NotFoundException("Alumno no encontrado"));
         List<Enrollment> enrollments = enrollmentRepository.findByStudentCareerStudentId(student.getId());
         if (enrollments.isEmpty()) {
             return new AcademicStatus(NO_COURSES, List.of());
@@ -154,7 +155,7 @@ public class ReportServiceImpl implements ReportService {
 
     private List<Enrollment> enrollmentsOfCommission(Long commissionId) {
         Commission commission = commissionRepository.findById(commissionId)
-                .orElseThrow(() -> new NotFoundException("Commission not found"));
+                .orElseThrow(() -> new NotFoundException("Comisión no encontrada"));
         authorizer.requireCommissionTeacherOrStaff(commission);
         return enrollmentRepository.findByCommissionId(commissionId);
     }
@@ -178,6 +179,21 @@ public class ReportServiceImpl implements ReportService {
 
     private static boolean isStaff(User user) {
         return user.getRoles().contains(Role.ADMIN) || user.getRoles().contains(Role.STAFF);
+    }
+
+    private static String conditionLabel(CourseStatus status) {
+        if (status == null) {
+            return "";
+        }
+        return switch (status) {
+            case IN_PROGRESS -> "Cursando";
+            case REGULAR -> "Regular";
+            case PROMOTED -> "Promocionado";
+            case PASSED -> "Aprobado";
+            case FAILED -> "Desaprobado";
+            case RETAKE -> "Recursa";
+            case DROPPED -> "Abandonó";
+        };
     }
 
     private static String fullName(User user) {

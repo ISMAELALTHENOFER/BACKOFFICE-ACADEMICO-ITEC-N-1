@@ -30,7 +30,7 @@ public class PrerequisiteValidator {
     /** Prerequisites of the subject the student has not passed or promoted yet. */
     public List<Subject> missing(Long studentId, Long subjectId) {
         Subject subject = subjectRepository.findById(subjectId)
-                .orElseThrow(() -> new NotFoundException("Subject not found"));
+                .orElseThrow(() -> new NotFoundException("Materia no encontrada"));
         return subject.getPrerequisites().stream()
                 .filter(p -> !enrollmentRepository
                         .existsByStudentCareerStudentIdAndCommissionSubjectIdAndStatusIn(studentId, p.getId(), APPROVED))

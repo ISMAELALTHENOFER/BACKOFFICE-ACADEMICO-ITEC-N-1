@@ -41,13 +41,13 @@ public class ExamController {
     public ApiResponse<ExamView> create(@RequestBody ExamRequest request) {
         Exam exam = gradeService.createExam(request.commissionId(), request.type(), request.date(),
                 request.description(), request.makeupOfId());
-        return ApiResponse.ok("POST", "Exam created", ExamView.of(exam));
+        return ApiResponse.ok("POST", "Evaluación creada", ExamView.of(exam));
     }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('TEACHER', 'ADMIN', 'STAFF')")
     public ApiResponse<List<ExamView>> list(@RequestParam Long commissionId) {
-        return ApiResponse.ok("GET", "Exams of the commission",
+        return ApiResponse.ok("GET", "Evaluaciones de la comisión",
                 gradeService.listExams(commissionId).stream().map(ExamView::of).toList());
     }
 }

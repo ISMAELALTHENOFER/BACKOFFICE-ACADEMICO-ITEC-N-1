@@ -50,7 +50,7 @@ class AcademicOfferServiceImplTest {
     void createCareerRejectsBlankName() {
         assertThatThrownBy(() -> service.createCareer(" "))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("Name is required");
+                .hasMessage("El nombre es obligatorio");
     }
 
     @Test
@@ -64,7 +64,7 @@ class AcademicOfferServiceImplTest {
 
         assertThatThrownBy(() -> service.createStudyPlan(9L, "Plan 2026", MARCH, null))
                 .isInstanceOf(NotFoundException.class)
-                .hasMessage("Career not found");
+                .hasMessage("Carrera no encontrada");
     }
 
     @Test
@@ -87,7 +87,7 @@ class AcademicOfferServiceImplTest {
     void createSemesterRejectsEndBeforeStart() {
         assertThatThrownBy(() -> service.createSemester(2026, 1, JULY, MARCH))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("End date must be after start date");
+                .hasMessage("La fecha de fin debe ser posterior a la fecha de inicio");
     }
 
     @Test
@@ -101,7 +101,7 @@ class AcademicOfferServiceImplTest {
 
         assertThatThrownBy(() -> service.createSemester(2026, 1, MARCH, JULY))
                 .isInstanceOf(ConflictException.class)
-                .hasMessage("A semester already exists for that year and number");
+                .hasMessage("Ya existe un cuatrimestre para ese año y número");
     }
 
     @Test
@@ -116,6 +116,6 @@ class AcademicOfferServiceImplTest {
     void createTimeSlotRejectsEndNotAfterStart() {
         assertThatThrownBy(() -> service.createTimeSlot(1, LocalTime.of(10, 0), LocalTime.of(10, 0)))
                 .isInstanceOf(BusinessRuleException.class)
-                .hasMessage("End time must be after start time");
+                .hasMessage("La hora de fin debe ser posterior a la hora de inicio");
     }
 }

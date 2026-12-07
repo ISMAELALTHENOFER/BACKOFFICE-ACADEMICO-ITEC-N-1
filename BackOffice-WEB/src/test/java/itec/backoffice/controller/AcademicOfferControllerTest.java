@@ -56,7 +56,7 @@ class AcademicOfferControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meta.method").value("POST"))
-                .andExpect(jsonPath("$.meta.operation").value("Semester created"))
+                .andExpect(jsonPath("$.meta.operation").value("Cuatrimestre creado"))
                 .andExpect(jsonPath("$.data.id").value(4))
                 .andExpect(jsonPath("$.data.endDate").value("2026-07-01"));
     }
@@ -72,11 +72,11 @@ class AcademicOfferControllerTest {
     @Test
     void duplicateSemesterReturns409() throws Exception {
         when(academicOfferService.createSemester(2026, 1, MARCH, JULY))
-                .thenThrow(new ConflictException("A semester already exists for that year and number"));
+                .thenThrow(new ConflictException("Ya existe un cuatrimestre para ese año y número"));
 
         mvc.perform(post("/semesters").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.errors[0]").value("A semester already exists for that year and number"));
+                .andExpect(jsonPath("$.errors[0]").value("Ya existe un cuatrimestre para ese año y número"));
     }
 }

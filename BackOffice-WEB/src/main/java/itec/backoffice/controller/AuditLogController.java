@@ -30,6 +30,6 @@ public class AuditLogController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to,
             @RequestParam(required = false) String username,
             @RequestParam(required = false) String entity) {
-        return ApiResponse.ok("GET", "Audit log", auditQueryService.search(from, to, username, entity));
+        return ApiResponse.ok("GET", "Registro de auditoría", auditQueryService.search(from, to, username, entity));
     }
 }

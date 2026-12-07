@@ -68,19 +68,19 @@ class ReportControllerTest {
 
         mvc.perform(get("/reports/at-risk").param("commissionId", "10").with(jwt().authorities(role("ADMIN"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data[0].risks[0]").value("Academic risk"));
+                .andExpect(jsonPath("$.data[0].risks[0]").value("Riesgo académico"));
     }
 
     @Test
     void recordBookExportReturnsCsvAttachment() throws Exception {
-        when(reportService.exportRecordBookCsv(10L)).thenReturn("Student,Midterms,Makeups,Final,Condition\n");
+        when(reportService.exportRecordBookCsv(10L)).thenReturn("Alumno,Parciales,Recuperatorios,Final,Condición\n");
 
         mvc.perform(get("/reports/record-book/export").param("commissionId", "10")
                         .with(jwt().authorities(role("TEACHER"))))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("text/csv"))
                 .andExpect(header().string("Content-Disposition", "attachment; filename=\"record-book-10.csv\""))
-                .andExpect(content().string("Student,Midterms,Makeups,Final,Condition\n"));
+                .andExpect(content().string("Alumno,Parciales,Recuperatorios,Final,Condición\n"));
     }
 
     @Test

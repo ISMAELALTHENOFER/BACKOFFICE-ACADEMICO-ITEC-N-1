@@ -66,7 +66,7 @@ class SubjectControllerTest {
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.meta.method").value("POST"))
-                .andExpect(jsonPath("$.meta.operation").value("Subject created"))
+                .andExpect(jsonPath("$.meta.operation").value("Materia creada"))
                 .andExpect(jsonPath("$.data.id").value(3))
                 .andExpect(jsonPath("$.data.studyPlanId").value(1))
                 .andExpect(jsonPath("$.data.status").value("ACTIVE"));
@@ -83,12 +83,12 @@ class SubjectControllerTest {
     @Test
     void duplicateCodeReturns409() throws Exception {
         when(subjectService.create(any(), any(), any(), any(), any()))
-                .thenThrow(new ConflictException("A subject with that code already exists"));
+                .thenThrow(new ConflictException("Ya existe una materia con ese código"));
 
         mvc.perform(post("/subjects").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN")))
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.errors[0]").value("A subject with that code already exists"));
+                .andExpect(jsonPath("$.errors[0]").value("Ya existe una materia con ese código"));
     }
 
     @Test
@@ -104,11 +104,11 @@ class SubjectControllerTest {
 
     @Test
     void cyclicPrerequisiteReturns400() throws Exception {
-        when(subjectService.addPrerequisite(3L, 2L)).thenThrow(new BusinessRuleException("The prerequisite creates a cycle"));
+        when(subjectService.addPrerequisite(3L, 2L)).thenThrow(new BusinessRuleException("La correlativa genera un ciclo"));
 
         mvc.perform(post("/subjects/3/prerequisites").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_STAFF")))
                         .contentType(MediaType.APPLICATION_JSON).content("{\"prerequisiteId\":2}"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0]").value("The prerequisite creates a cycle"));
+                .andExpect(jsonPath("$.errors[0]").value("La correlativa genera un ciclo"));
     }
 }

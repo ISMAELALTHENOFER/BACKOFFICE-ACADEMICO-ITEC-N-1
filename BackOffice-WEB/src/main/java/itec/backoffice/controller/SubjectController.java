@@ -50,46 +50,46 @@ public class SubjectController {
     @GetMapping
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<SubjectResponse>> list() {
-        return ApiResponse.ok("GET", "Subjects listed", subjectService.list().stream().map(SubjectResponse::of).toList());
+        return ApiResponse.ok("GET", "Materias listadas", subjectService.list().stream().map(SubjectResponse::of).toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<SubjectResponse> get(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "Subject found", SubjectResponse.of(subjectService.get(id)));
+        return ApiResponse.ok("GET", "Materia encontrada", SubjectResponse.of(subjectService.get(id)));
     }
 
     @PostMapping
     @PreAuthorize(MUTATE)
     public ApiResponse<SubjectResponse> create(@RequestBody SubjectRequest r) {
         Subject s = subjectService.create(r.code(), r.name(), r.studyPlanId(), r.year(), r.semester());
-        return ApiResponse.ok("POST", "Subject created", SubjectResponse.of(s));
+        return ApiResponse.ok("POST", "Materia creada", SubjectResponse.of(s));
     }
 
     @PutMapping("/{id}")
     @PreAuthorize(MUTATE)
     public ApiResponse<SubjectResponse> update(@PathVariable Long id, @RequestBody SubjectRequest r) {
         Subject s = subjectService.update(id, r.code(), r.name(), r.studyPlanId(), r.year(), r.semester());
-        return ApiResponse.ok("PUT", "Subject updated", SubjectResponse.of(s));
+        return ApiResponse.ok("PUT", "Materia actualizada", SubjectResponse.of(s));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize(MUTATE)
     public ApiResponse<SubjectResponse> deactivate(@PathVariable Long id) {
-        return ApiResponse.ok("DELETE", "Subject deactivated", SubjectResponse.of(subjectService.deactivate(id)));
+        return ApiResponse.ok("DELETE", "Materia desactivada", SubjectResponse.of(subjectService.deactivate(id)));
     }
 
     @GetMapping("/{id}/prerequisites")
     @PreAuthorize("isAuthenticated()")
     public ApiResponse<List<PrerequisiteResponse>> prerequisites(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "Prerequisites listed", PrerequisiteResponse.of(subjectService.prerequisites(id)));
+        return ApiResponse.ok("GET", "Correlativas listadas", PrerequisiteResponse.of(subjectService.prerequisites(id)));
     }
 
     @PostMapping("/{id}/prerequisites")
     @PreAuthorize(MUTATE)
     public ApiResponse<List<PrerequisiteResponse>> addPrerequisite(@PathVariable Long id,
                                                                    @RequestBody PrerequisiteRequest r) {
-        return ApiResponse.ok("POST", "Prerequisite added",
+        return ApiResponse.ok("POST", "Correlativa agregada",
                 PrerequisiteResponse.of(subjectService.addPrerequisite(id, r.prerequisiteId())));
     }
 
@@ -97,7 +97,7 @@ public class SubjectController {
     @PreAuthorize(MUTATE)
     public ApiResponse<List<PrerequisiteResponse>> removePrerequisite(@PathVariable Long id,
                                                                       @PathVariable Long prerequisiteId) {
-        return ApiResponse.ok("DELETE", "Prerequisite removed",
+        return ApiResponse.ok("DELETE", "Correlativa eliminada",
                 PrerequisiteResponse.of(subjectService.removePrerequisite(id, prerequisiteId)));
     }
 }

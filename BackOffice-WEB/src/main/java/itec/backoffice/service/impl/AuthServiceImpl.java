@@ -31,7 +31,7 @@ public class AuthServiceImpl implements AuthService {
                 .filter(u -> passwordEncoder.matches(password, u.getPassword()))
                 .orElseThrow(InvalidCredentialsException::new);
         if (!user.isActive() || user.getRoles().isEmpty()) {
-            throw new AccessDeniedException("Inactive user or no permissions");
+            throw new AccessDeniedException("Usuario inactivo o sin permisos");
         }
         return session.start(user);
     }

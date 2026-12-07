@@ -56,13 +56,13 @@ public class AcademicOfferServiceImpl implements AcademicOfferService {
     public StudyPlan createStudyPlan(Long careerId, String name, LocalDate startDate, LocalDate endDate) {
         requireName(name);
         if (careerId == null || startDate == null) {
-            throw new BusinessRuleException("Career and start date are required");
+            throw new BusinessRuleException("La carrera y la fecha de inicio son obligatorias");
         }
         if (endDate != null) {
             requireOrderedDates(startDate, endDate);
         }
         Career career = careerRepository.findById(careerId)
-                .orElseThrow(() -> new NotFoundException("Career not found"));
+                .orElseThrow(() -> new NotFoundException("Carrera no encontrada"));
         StudyPlan plan = new StudyPlan();
         plan.setCareer(career);
         plan.setName(name.trim());
@@ -79,14 +79,14 @@ public class AcademicOfferServiceImpl implements AcademicOfferService {
     @Override
     public Semester createSemester(Integer year, Integer number, LocalDate startDate, LocalDate endDate) {
         if (year == null || number == null || startDate == null || endDate == null) {
-            throw new BusinessRuleException("Year, number, start date and end date are required");
+            throw new BusinessRuleException("El año, el número, la fecha de inicio y la fecha de fin son obligatorios");
         }
         if (number != 1 && number != 2) {
-            throw new BusinessRuleException("Semester number must be 1 or 2");
+            throw new BusinessRuleException("El número de cuatrimestre debe ser 1 o 2");
         }
         requireOrderedDates(startDate, endDate);
         if (semesterRepository.existsByYearAndNumber(year, number)) {
-            throw new ConflictException("A semester already exists for that year and number");
+            throw new ConflictException("Ya existe un cuatrimestre para ese año y número");
         }
         Semester semester = new Semester();
         semester.setYear(year);
@@ -104,10 +104,10 @@ public class AcademicOfferServiceImpl implements AcademicOfferService {
     @Override
     public TimeSlot createTimeSlot(Integer number, LocalTime startTime, LocalTime endTime) {
         if (number == null || startTime == null || endTime == null) {
-            throw new BusinessRuleException("Number, start time and end time are required");
+            throw new BusinessRuleException("El número, la hora de inicio y la hora de fin son obligatorios");
         }
         if (!endTime.isAfter(startTime)) {
-            throw new BusinessRuleException("End time must be after start time");
+            throw new BusinessRuleException("La hora de fin debe ser posterior a la hora de inicio");
         }
         TimeSlot slot = new TimeSlot();
         slot.setNumber(number);
@@ -118,13 +118,13 @@ public class AcademicOfferServiceImpl implements AcademicOfferService {
 
     private static void requireName(String name) {
         if (name == null || name.isBlank()) {
-            throw new BusinessRuleException("Name is required");
+            throw new BusinessRuleException("El nombre es obligatorio");
         }
     }
 
     private static void requireOrderedDates(LocalDate startDate, LocalDate endDate) {
         if (!endDate.isAfter(startDate)) {
-            throw new BusinessRuleException("End date must be after start date");
+            throw new BusinessRuleException("La fecha de fin debe ser posterior a la fecha de inicio");
         }
     }
 }

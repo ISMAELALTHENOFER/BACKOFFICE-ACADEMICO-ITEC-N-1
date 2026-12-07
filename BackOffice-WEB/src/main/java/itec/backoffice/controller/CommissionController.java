@@ -63,41 +63,41 @@ public class CommissionController {
     @PreAuthorize(READ)
     public ApiResponse<List<CommissionResponse>> list(@RequestParam(required = false) Long subjectId,
                                                       @RequestParam(required = false) Long semesterId) {
-        return ApiResponse.ok("GET", "Commissions listed",
+        return ApiResponse.ok("GET", "Comisiones listadas",
                 commissionService.list(subjectId, semesterId).stream().map(CommissionResponse::of).toList());
     }
 
     @GetMapping("/{id}")
     @PreAuthorize(READ)
     public ApiResponse<CommissionResponse> get(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "Commission found", CommissionResponse.of(commissionService.get(id)));
+        return ApiResponse.ok("GET", "Comisión encontrada", CommissionResponse.of(commissionService.get(id)));
     }
 
     @PostMapping
     @PreAuthorize(MUTATE)
     public ApiResponse<CommissionResponse> create(@RequestBody CommissionRequest r) {
         Commission c = commissionService.create(r.subjectId(), r.semesterId(), r.teacherId());
-        return ApiResponse.ok("POST", "Commission created", CommissionResponse.of(c));
+        return ApiResponse.ok("POST", "Comisión creada", CommissionResponse.of(c));
     }
 
     @PostMapping("/{id}/schedules")
     @PreAuthorize(MUTATE)
     public ApiResponse<ScheduleResponse> addSchedule(@PathVariable Long id, @RequestBody ScheduleRequest r) {
         ClassSchedule s = commissionService.addSchedule(id, r.dayOfWeek(), r.timeSlotIds());
-        return ApiResponse.ok("POST", "Schedule added", ScheduleResponse.of(s));
+        return ApiResponse.ok("POST", "Horario agregado", ScheduleResponse.of(s));
     }
 
     @GetMapping("/{id}/schedules")
     @PreAuthorize(READ)
     public ApiResponse<List<ScheduleResponse>> schedules(@PathVariable Long id) {
-        return ApiResponse.ok("GET", "Schedules listed",
+        return ApiResponse.ok("GET", "Horarios listados",
                 commissionService.schedules(id).stream().map(ScheduleResponse::of).toList());
     }
 
     @PutMapping("/{id}/teacher")
     @PreAuthorize(MUTATE)
     public ApiResponse<CommissionResponse> assignTeacher(@PathVariable Long id, @RequestBody TeacherRequest r) {
-        return ApiResponse.ok("PUT", "Teacher assigned",
+        return ApiResponse.ok("PUT", "Profesor asignado",
                 CommissionResponse.of(commissionService.assignTeacher(id, r.teacherId())));
     }
 }

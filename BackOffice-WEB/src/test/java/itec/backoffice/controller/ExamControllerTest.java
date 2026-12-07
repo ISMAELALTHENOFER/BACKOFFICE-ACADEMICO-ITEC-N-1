@@ -72,11 +72,11 @@ class ExamControllerTest {
     @Test
     void businessRuleViolationReturns400() throws Exception {
         when(gradeService.createExam(any(), any(), any(), any(), any()))
-                .thenThrow(new BusinessRuleException("A commission has at most two midterms"));
+                .thenThrow(new BusinessRuleException("Una comisión puede tener como máximo dos parciales"));
 
         mvc.perform(post("/exams").with(jwt().authorities(new SimpleGrantedAuthority("ROLE_TEACHER")))
                         .contentType(MediaType.APPLICATION_JSON).content(BODY))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors[0]").value("A commission has at most two midterms"));
+                .andExpect(jsonPath("$.errors[0]").value("Una comisión puede tener como máximo dos parciales"));
     }
 }

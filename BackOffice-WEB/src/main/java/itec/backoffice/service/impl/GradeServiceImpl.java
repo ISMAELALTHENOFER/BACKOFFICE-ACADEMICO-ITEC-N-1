@@ -59,14 +59,14 @@ public class GradeServiceImpl implements GradeService {
     static BigDecimal checkGrade(BigDecimal value) {
         if (value == null || value.compareTo(BigDecimal.ZERO) < 0 || value.compareTo(BigDecimal.TEN) > 0
                 || value.stripTrailingZeros().scale() > 1) {
-            throw new BusinessRuleException("The grade must be between 0 and 10 with at most one decimal");
+            throw new BusinessRuleException("La nota debe estar entre 0 y 10, con un decimal como máximo");
         }
         return value.setScale(1, RoundingMode.HALF_UP);
     }
 
     static void requireOpenAttendance(Commission commission) {
         if (commission.isAttendanceClosed()) {
-            throw new ConflictException("The attendance of the commission is closed");
+            throw new ConflictException("La asistencia de la comisión está cerrada");
         }
     }
 
@@ -75,27 +75,27 @@ public class GradeServiceImpl implements GradeService {
     public Exam createExam(Long commissionId, AssessmentType type, LocalDate date, String description,
                            Long makeupOfId) {
         Commission commission = commissionRepository.findById(commissionId)
-                .orElseThrow(() -> new NotFoundException("Commission not found"));
+                .orElseThrow(() -> new NotFoundException("Comisión no encontrada"));
         authorizer.requireCommissionTeacher(commission);
         requireOpenAttendance(commission);
         if (type == null || type == AssessmentType.FINAL) {
-            throw new BusinessRuleException("The exam type must be PRACTICAL_ASSIGNMENT, MIDTERM or MAKEUP");
+            throw new BusinessRuleException("El tipo de evaluación debe ser PRACTICAL_ASSIGNMENT, MIDTERM o MAKEUP");
         }
         if (date == null) {
-            throw new BusinessRuleException("The exam date is required");
+            throw new BusinessRuleException("La fecha de la evaluación es obligatoria");
         }
         Exam makeupOf = null;
         if (type == AssessmentType.MIDTERM && examRepository.countByCommissionIdAndType(commissionId, type) >= 2) {
-            throw new BusinessRuleException("A commission has at most two midterms");
+            throw new BusinessRuleException("Una comisión puede tener como máximo dos parciales");
         }
         if (type == AssessmentType.MAKEUP) {
             makeupOf = makeupOfId == null ? null : examRepository.findById(makeupOfId).orElse(null);
             if (makeupOf == null || makeupOf.getType() != AssessmentType.MIDTERM
                     || !makeupOf.getCommission().getId().equals(commissionId)) {
-                throw new BusinessRuleException("A makeup must refer to a midterm of the same commission");
+                throw new BusinessRuleException("El recuperatorio debe corresponder a un parcial de la misma comisión");
             }
             if (examRepository.existsByMakeupOfId(makeupOfId)) {
-                throw new ConflictException("The midterm already has a makeup");
+                throw new ConflictException("El parcial ya tiene un recuperatorio");
             }
         }
         Exam exam = new Exam();
@@ -117,21 +117,21 @@ public class GradeServiceImpl implements GradeService {
     @Transactional
     public Grade registerGrade(Long examId, Long enrollmentId, BigDecimal value) {
         BigDecimal grade = checkGrade(value);
-        Exam exam = examRepository.findById(examId).orElseThrow(() -> new NotFoundException("Exam not found"));
+        Exam exam = examRepository.findById(examId).orElseThrow(() -> new NotFoundException("Evaluación no encontrada"));
         if (exam.getType() == AssessmentType.FINAL) {
-            throw new BusinessRuleException("Final grades are registered through the final record");
+            throw new BusinessRuleException("Las notas finales se registran a través del acta de final");
         }
         Commission commission = exam.getCommission();
         authorizer.requireCommissionTeacher(commission);
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
-                .orElseThrow(() -> new NotFoundException("Enrollment not found"));
+                .orElseThrow(() -> new NotFoundException("Inscripción no encontrada"));
         if (!enrollment.getCommission().getId().equals(commission.getId())
                 || enrollment.getStatus() != CourseStatus.IN_PROGRESS) {
-            throw new BusinessRuleException("The student is not enrolled in progress in this commission");
+            throw new BusinessRuleException("El alumno no está cursando en esta comisión");
         }
         requireOpenAttendance(commission);
         if (gradeRepository.findByEnrollmentIdAndExamId(enrollmentId, examId).isPresent()) {
-            throw new ConflictException("The student already has a grade for this exam");
+            throw new ConflictException("El alumno ya tiene una nota para esta evaluación");
         }
         if (exam.getType() == AssessmentType.MAKEUP) {
             boolean failedMidterm = gradeRepository
@@ -139,7 +139,7 @@ public class GradeServiceImpl implements GradeService {
                     .filter(g -> g.getValue().compareTo(new BigDecimal("6")) < 0)
                     .isPresent();
             if (!failedMidterm) {
-                throw new BusinessRuleException("A makeup is only allowed for a failed midterm");
+                throw new BusinessRuleException("Solo se permite un recuperatorio para un parcial desaprobado");
             }
         }
         Grade saved = new Grade();
@@ -162,15 +162,15 @@ public class GradeServiceImpl implements GradeService {
     @Transactional
     public Grade modifyGrade(Long gradeId, BigDecimal value) {
         BigDecimal newValue = checkGrade(value);
-        Grade grade = gradeRepository.findById(gradeId).orElseThrow(() -> new NotFoundException("Grade not found"));
+        Grade grade = gradeRepository.findById(gradeId).orElseThrow(() -> new NotFoundException("Nota no encontrada"));
         Exam exam = grade.getExam();
         authorizer.requireCommissionTeacher(exam.getCommission());
         boolean isFinal = exam.getType() == AssessmentType.FINAL;
         if (isFinal) {
             FinalRecord record = finalRecordRepository.findByExamId(exam.getId())
-                    .orElseThrow(() -> new NotFoundException("Final record not found"));
+                    .orElseThrow(() -> new NotFoundException("Acta de final no encontrada"));
             if (record.getStatus() == RecordStatus.CLOSED) {
-                throw new ConflictException("The final record is closed");
+                throw new ConflictException("El acta de final está cerrada");
             }
         } else {
             requireOpenAttendance(exam.getCommission());

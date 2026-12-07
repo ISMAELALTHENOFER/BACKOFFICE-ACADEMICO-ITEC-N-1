@@ -10,9 +10,9 @@ public interface ReportService {
 
     String NO_RECORDS = "Sin registros";
     String NO_GRADES = "Sin calificaciones registradas";
-    String NO_COURSES = "No enrollments registered";
-    String LOSING_REGULARITY = "Risk of losing regularity";
-    String ACADEMIC_RISK = "Academic risk";
+    String NO_COURSES = "No hay inscripciones registradas";
+    String LOSING_REGULARITY = "Riesgo de perder la regularidad";
+    String ACADEMIC_RISK = "Riesgo académico";
 
     record AttendanceRow(Long studentId, String student, BigDecimal percentage, boolean regular) {
     }
